@@ -1,0 +1,156 @@
+/* Source / AI Citation
+ * Description: Events page styling including post form with datetime inputs, event cards, and officers-only badge
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-05.
+ *   Prompt Summary: "Style an events page with a post form including datetime inputs, event cards, and an officers-only badge."
+ * Notes: Colors and border radius adjusted to match existing project theme.
+ */
+
+.events-page {
+    max-width: 720px;
+    margin: 30px auto;
+    padding: 0 20px;
+    font-family: "Montserrat", sans-serif;
+}
+
+.events-page h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e291e;
+    margin-bottom: 24px;
+}
+
+.event-card {
+    background: #657d6a;
+    border: 2px solid #1e291e;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+}
+
+.event-card .event-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1e291e;
+    margin-bottom: 6px;
+}
+
+.event-card .event-time {
+    font-size: 12px;
+    color: #1e291e;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.event-card .event-description {
+    font-size: 14px;
+    color: #1e291e;
+    white-space: pre-wrap;
+}
+
+.badge-officers {
+    background: #1e291e;
+    color: #d6d6d6;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.empty-state {
+    color: #7d887f;
+    font-size: 14px;
+    text-align: center;
+    padding: 40px 0;
+}
+
+.post-form {
+    background: #c2cfc5;
+    border: 2px solid #1e291e;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 28px;
+}
+
+.post-form h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e291e;
+    margin-bottom: 12px;
+}
+
+.post-form input[type="text"],
+.post-form textarea,
+.post-form input[type="datetime-local"] {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #1e291e;
+    background: #e8f0e9;
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.post-form input:focus,
+.post-form textarea:focus {
+    outline: none;
+    border-color: #1e291e;
+}
+
+.post-form textarea { resize: vertical; }
+
+.post-form .time-row {
+    display: flex;
+    gap: 12px;
+}
+
+.post-form .time-row > div {
+    flex: 1;
+}
+
+.post-form .time-row label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1e291e;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.post-form .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+}
+
+.post-form .form-footer label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e291e;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.post-form .submit-btn {
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    background: #1e291e;
+    color: #d6d6d6;
+    border: 2px solid #1e291e;
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.post-form .submit-btn:hover {
+    background: #d6d6d6;
+    border-color: #d6d6d6;
+    color: #1e291e;
+}

@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'share.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="header">
+    <a href="{% url 'uploads' %}" class="back-link">← Files</a>
+    <span class="header-title"><b>Share: {{ file.name }}</b></span>
+</div>
+
+<div style="max-width: 480px; margin: 2rem auto; padding: 0 1rem;">
+
+    <div style="border: 1px solid #ddd; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem;">
+        <h3 style="margin: 0 0 1rem; font-size: 15px;">Share with a member</h3>
+        <form method="post" style="display: block !important;">
+            {% csrf_token %}
+            <input type="text" name="username" placeholder="Search username..."
+                   list="share-candidates" autocomplete="off"
+                   style="display: block !important; width: 100% !important; padding: 8px 12px !important; border: 1px solid #ccc !important; border-radius: 8px !important; font-size: 14px !important; box-sizing: border-box !important; background: white !important; color: black !important; min-height: 36px !important; flex: unset !important;">
+            <datalist id="share-candidates">
+                {% for u in candidates %}
+                <option value="{{ u.username }}">{{ u.get_full_name|default:u.username }}{% if u.status == 'officer' %} (officer){% endif %}</option>
+                {% endfor %}
+            </datalist>
+            {% if form.username.errors %}
+                <p style="color: red; font-size: 12px; margin: 4px 0 0;">{{ form.username.errors.0 }}</p>
+            {% endif %}
+            <label style="display: flex !important; align-items: center; gap: 8px; margin-top: 12px; font-size: 14px; cursor: pointer;">
+                <input type="checkbox" name="can_annotate" checked
+                       style="flex: unset !important; width: auto !important; min-height: unset !important;">
+                Allow annotations
+            </label>
+            <button type="submit"
+                    style="display: block !important; margin-top: 12px; width: 100%; padding: 9px; border: none; border-radius: 9999px; background: #1a1a1a; color: #fff; font-size: 14px; font-weight: 500; cursor: pointer;">
+                Share
+            </button>
+        </form>
+    </div>
+
+    <div style="border: 1px solid #ddd; border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem;">
+        <h3 style="margin: 0 0 0.5rem; font-size: 15px;">Share with a group</h3>
+        <p style="font-size: 13px; color: #888; margin: 0 0 1rem;">Add or remove access for an entire group at once.</p>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+            <span style="font-size: 13px; width: 80px;">Exec</span>
+            <form method="post" style="display: block !important; flex: 1;">
+                {% csrf_token %}
+                <input type="hidden" name="share_group" value="exec">
+                <button type="submit"
+                        style="width: 100%; padding: 7px; border: none; border-radius: 9999px; background: #1a1a1a; color: #fff; font-size: 13px; font-weight: 500; cursor: pointer;">
+                    + Add
+                </button>
+            </form>
+            <form method="post" style="display: block !important; flex: 1;">
+                {% csrf_token %}
+                <input type="hidden" name="unshare_group" value="exec">
+                <button type="submit"
+                        style="width: 100%; padding: 7px; border: 1px solid #c00; border-radius: 9999px; background: white; color: #c00; font-size: 13px; font-weight: 500; cursor: pointer;">
+                    − Remove
+                </button>
+            </form>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
+            <span style="font-size: 13px; width: 80px;">Members</span>
+            <form method="post" style="display: block !important; flex: 1;">
+                {% csrf_token %}
+                <input type="hidden" name="share_group" value="members">
+                <button type="submit"
+                        style="width: 100%; padding: 7px; border: none; border-radius: 9999px; background: #1a1a1a; color: #fff; font-size: 13px; font-weight: 500; cursor: pointer;">
+                    + Add
+                </button>
+            </form>
+            <form method="post" style="display: block !important; flex: 1;">
+                {% csrf_token %}
+                <input type="hidden" name="unshare_group" value="members">
+                <button type="submit"
+                        style="width: 100%; padding: 7px; border: 1px solid #c00; border-radius: 9999px; background: white; color: #c00; font-size: 13px; font-weight: 500; cursor: pointer;">
+                    − Remove
+                </button>
+            </form>
+        </div>
+
+    </div>
+
+    <div style="border: 1px solid #ddd; border-radius: 10px; padding: 1.5rem;">
+        {# Source / AI Citation #}
+        {# Description: "Remove all" button next to the Shared-with header — wipes every FileShare for this file in one click #}
+        {# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+        {#   Prompt: "Add a 'Remove all' button to the Shared-with section that revokes every share for the file at once, with a confirm prompt." #}
+        {# Notes: Paired with a new revoke_all POST handler in annotations/views.py share_file. #}
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+            <h3 style="margin: 0; font-size: 15px;">Shared with</h3>
+            {% if shares %}
+            <form method="post" style="margin: 0;"
+                  onsubmit="return confirm('Remove all shares for this file?');">
+                {% csrf_token %}
+                <input type="hidden" name="revoke_all" value="1">
+                <button type="submit"
+                        style="background: none; border: 1px solid #c00; color: #c00; font-size: 12px; padding: 4px 10px; border-radius: 9999px; cursor: pointer;">
+                    Remove all
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        {% if shares %}
+            <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;">
+                {% for share in shares %}
+                <li style="display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border: 1px solid #eee; border-radius: 8px; font-size: 14px;">
+                    <span>
+                        <strong>{{ share.shared_with.username }}</strong>
+                        <span style="color: #888; font-size: 12px; margin-left: 6px;">
+                            {% if share.can_annotate %}can annotate{% else %}view only{% endif %}
+                        </span>
+                    </span>
+                    <form method="post" style="display: block !important; margin: 0;">
+                        {% csrf_token %}
+                        <input type="hidden" name="revoke_share_id" value="{{ share.id }}">
+                        <button type="submit"
+                                style="background: none; border: none; color: #c00; font-size: 12px; cursor: pointer;">
+                            Remove
+                        </button>
+                    </form>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p style="color: #888; font-size: 13px; margin: 0;">Not shared with anyone yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

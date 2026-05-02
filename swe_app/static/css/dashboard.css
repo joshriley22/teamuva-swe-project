@@ -1,0 +1,370 @@
+/* Source / AI Citation
+ * Description: Dashboard table styling including headers, rows, message button, and section title
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-05.
+ *   Prompt Summary: "Style a dashboard table with styled headers, rows, a message button, and a section title."
+ * Notes: Colors adjusted to match existing project theme.
+ */
+
+.dashboard-table {
+    width: 100%;
+    table-layout:fixed;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+  padding: 10px 12px;
+  word-break: break-word;
+}
+
+.dashboard-table th {
+    background-color: #1e291e;
+    color: #d6d6d6;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.dashboard-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #ccc;
+    vertical-align: middle;
+}
+
+.dashboard-table tr:last-child td {
+    border-bottom: none;
+}
+
+.dashboard-table tr:hover td {
+    background-color: #eef2ef;
+}
+
+.msg-btn,
+.dashboard-table .msg-btn {
+    font-family: "Montserrat", sans-serif;
+    font-size: 13px;
+    background-color: #1e291e;
+    color: #d6d6d6;
+    border: 2px solid #1e291e;
+    padding: 5px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.msg-btn:hover,
+.dashboard-table .msg-btn:hover {
+    background-color: #d6d6d6;
+    border-color: #d6d6d6;
+    color: #1e291e;
+    font-weight: 600;
+}
+
+.dashboard-section-title {
+    font-family: "Montserrat", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e291e;
+    margin-bottom: 6px;
+}
+
+/* Source / AI Citation
+ * Description: Shared dashboard styling — vertical-stack front-page modifier, action-cell (select + button) layout,
+ *   role-create form input, and pill/chip styling for custom roles
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+ *   Prompt Summary: "Centralize the inline styles I had on the admin and officer dashboards — make a stacked
+ *     front-page variant, style the assign-role select cleanly, and turn the delete chips into a reusable
+ *     pill component."
+ * Notes: Selector specificity on .front-page--stack uses #dashboard prefix so it overrides the default
+ *   horizontal-flex .front-page rule from styles.css.
+ */
+
+/* Source / AI Citation
+ * Description: .file-chip styling on the dashboards so file attachments inside task content
+ *   render as pills (matching the chat) instead of raw [name](url) markdown.
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-28.
+ */
+.file-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(80, 99, 84, 0.18);
+    color: #1e291e;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    margin: 0 2px;
+}
+.file-chip:hover { background: rgba(80, 99, 84, 0.32); text-decoration: none; }
+
+.task-action-form { margin: 0; display: inline-flex; }
+
+/* Completed-tasks dropdown — collapsed by default; click "Completed (N)" to expand. */
+.completed-group {
+    margin-top: 8px;
+    border-top: 1px solid #e1e6e2;
+    padding-top: 6px;
+}
+.completed-group summary {
+    list-style: none;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #506354;
+    padding: 6px 8px;
+    border-radius: 6px;
+    transition: background 0.15s ease;
+}
+.completed-group summary::-webkit-details-marker { display: none; }
+.completed-group summary::before { content: '▸ '; display: inline-block; transition: transform 0.15s ease; }
+.completed-group[open] summary::before { content: '▾ '; }
+.completed-group summary:hover { background: #f1f4f2; }
+.task-card.completed { opacity: 0.65; }
+.task-card.completed .task-text { text-decoration: line-through; }
+
+/* Stacks the .front-page sections vertically instead of the default horizontal flex.
+   Used by the admin and officer dashboards where children are full-width tables/panels. */
+#dashboard .front-page.front-page--stack {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding-top: 1.5rem;
+    padding-right: 1rem;
+    gap: 1rem;
+}
+
+/* Source / AI Citation
+ * Description: Fixing issue with buttons overlapping in the tables.
+ * Prompt: "why are the buttons overlapping and doing weird things in the officer and member tables at smaller screen sizes?"
+ * AI Use: Generated with ChatGPT on 2026-04-28.
+ */
+.action-cell {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.action-cell form {
+    margin: 0;
+}
+
+.action-cell select {
+    max-width: 100%;
+    min-width: 0;
+}
+
+.action-cell select,
+.role-create-form input[type="text"] {
+    font-family: "Montserrat", sans-serif;
+    font-size: 13px;
+    padding: 5px 10px;
+    border: 1px solid #1e291e;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #1e291e;
+    cursor: pointer;
+}
+
+.role-create-form {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+    margin-top: 8px;
+}
+
+.role-create-form input[type="text"] {
+    flex: 1;
+    max-width: 280px;
+    cursor: text;
+}
+
+.role-chip-list {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.role-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #eef2ef;
+    color: #1e291e;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 13px;
+}
+
+.role-chip form {
+    margin: 0;
+}
+
+.role-chip__delete {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #c0392b;
+    font-size: 16px;
+    line-height: 1;
+    padding: 0;
+}
+
+.role-chip__delete:hover {
+    color: #7a1f15;
+}
+
+.cio-selector-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.cio-selector-label {
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e291e;
+}
+
+.cio-select {
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    padding: 6px 12px;
+    border: 1px solid #1e291e;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #1e291e;
+    cursor: pointer;
+}
+
+.overdue {
+    color: #ff0000;
+    font-size: 12px;
+}
+
+.times {
+    font-size: 10px;
+    color: #999;
+    margin: 2px;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Source / AI Citation
+ * Description: HTML and CSS for a column for tasks to be organized by date with the date they're due available
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-26.
+ *   Prompt Summary: "HTML and CSS for a column for tasks to be organized by date with the date they're due available"
+ * Notes: Colors adjusted to match existing project theme.
+ */
+.task-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.date-label {
+  font-size: 17px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #506354;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #8ea394;
+    margin:8px;
+}
+
+.empty-text {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+/* Source / AI Citation
+ * Description: Spacing + default border/background on task cards, and stack-with-gap layout
+ *   for the .date-group containers, so today's and upcoming tasks read as distinct cards
+ *   instead of running together.
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+ *   Prompt Summary: "Add spacing between task cards on the member/officer dashboards and
+ *     give today's and upcoming tasks a visible border (overdue already had its own)."
+ * Notes: Border/background were already conditionally set for .task-card.overdue;
+ *   moved the default border onto .task-card so all three buckets render consistently.
+ */
+.task-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #c8d4cb;
+    background: #ffffff;
+    color: #1e291e;
+}
+
+.date-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.task-card.overdue {
+  border: 3px solid #c0392b;
+  border-radius: 8px 8px;
+    background: rgba(189, 85, 74, 0.3);
+}
+
+.task-text {
+    flex: 1;
+    font-weight: 600;
+    margin: 2px;
+}
+
+
+.task-due { font-size: 12px; color: #506354; }
+
+.task-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.badge-overdue { background: #fde8e8; color: #c0392b; }
+
+@media (max-width: 768px) {
+    /* (citation copied from above action cell in this file)
+    * Source / AI Citation
+ * Description: Fixing issue with buttons overlapping in the tables.
+ * Prompt: "why are the buttons overlapping and doing weird things in the officer and member tables at smaller screen sizes?"
+ * AI Use: Generated with ChatGPT on 2026-04-28.
+ */
+    .dashboard-table {
+        font-size: 12px;
+        padding: 5px 6px;
+        table-layout: auto;
+    }
+
+      .task-list {
+        overflow-x: auto;
+    }
+
+  .dashboard-table th,
+  .dashboard-table td {
+    padding: 6px 8px;
+  }
+
+  .action-cell {
+    flex-wrap: wrap;
+  }
+}

@@ -1,0 +1,1 @@
+web: cd swe_app && gunicorn swe_app.wsgi

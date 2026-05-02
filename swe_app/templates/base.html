@@ -1,0 +1,99 @@
+<!-- Source / AI Citation
+Description: Built in
+Source: Google search
+AI Use: AI Overview on 2026-04-24.
+Prompt: "Home icon on css."
+Notes: Reference on
+-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    {% load static %}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script src="https://kit.fontawesome.com/d9ec7a7796.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=settings" />
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="page-scale">
+{% block app_layout %}
+<div class="app-layout">
+{% endblock %}
+    {% block navbar %}
+  {% if user.is_authenticated %}
+      <aside class="sidebar">
+        <nav class="sidebar-nav">
+      <ul class="sidebar__menu">
+          <li class="sidebar__item">
+              <a href="{% url 'account_info' %}" class="sidebar__iconlink">
+                   <span class="material-symbols-outlined">settings</span>
+              </a>
+          </li>
+          <li class="sidebar__item">
+              <a href="{% url 'users_dashboard' %}" class="sidebar__link">
+                  <span class="sidebar__icon"><i class="fa-regular fa-house"></i></span>
+                  <br>
+                  <span class="sidebar__label">Home</span>
+              </a>
+          </li>
+          <li class="sidebar__item">
+              <a href="{% url 'inbox' %}" class="sidebar__link">
+                  <span class="sidebar__icon"><i class="fa-regular fa-message"></i></span>
+                  <br>
+                  <span class="sidebar__label">Messages</span>
+              </a>
+          </li>
+          <li class="sidebar__item">
+              <a href="{% url 'uploads' %}" class="sidebar__link">
+                  <span class="sidebar__icon"><i class="fa-solid fa-upload"></i></span>
+                  <br>
+                  <span class="sidebar__label">Files</span>
+              </a>
+          </li>
+          <li class="sidebar__item">
+              <a href="{% url 'announcements' %}" class="sidebar__link">
+                  <span class="sidebar__icon"><i class="fa-solid fa-bullhorn"></i></span>
+                  <br>
+                  <span class="sidebar__label">Updates</span> <!-- changed this from announcements to take up less space -->
+              </a>
+          </li>
+          <li class="sidebar__item">
+              <a href="{% url 'user_calendar' %}" class="sidebar__link">
+                  <span class="sidebar__icon"><i class="fa-regular fa-calendar"></i></span>
+                  <br>
+                  <span class="sidebar__label">Calendar</span>
+              </a>
+          </li>
+          <li class="sidebar__item">
+              <a href="{% url 'portfolio' %}" class="sidebar__link">
+                  <span class="sidebar__icon"><i class="fa-solid fa-arrow-trend-up"></i></span>
+                  <br>
+                  <span class="sidebar__label">Watchlist</span>
+              </a>
+          </li>
+      </ul>
+    </nav>
+          <form method="post" action="{% url 'users_logout' %}" class="sidebar__form">
+              {% csrf_token %}
+              <button type="submit" class="sidebar__button sidebar__button--logout">
+                  <span class="sidebar__icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
+                  <span class="sidebar__label">Logout</span>
+              </button>
+          </form>
+      </aside>
+
+  {% endif %}
+  {% endblock navbar %}
+
+<main class="content">
+  {% block header %}{% endblock %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</div>
+</body>
+</html>

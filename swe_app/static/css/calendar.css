@@ -1,0 +1,139 @@
+/*
+Source / AI Citation
+Description: Calendar page template
+AI Use: Generated with Amazon Q (Claude 3.7) on 2026-04-06.
+Prompt Summary: "how would I create a calendar in the user_calendar.html"
+*/
+
+.cal-nav { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+.cal-nav button {
+    font-family: "Montserrat", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    background-color: #1e291e;
+    color: #d6d6d6;
+    border: 2px solid #1e291e;
+    padding: 6px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.cal-nav button:hover {
+    background-color: #d6d6d6;
+    color: #1e291e;
+}
+.cal-nav strong#month-label {
+    font-family: "Montserrat", sans-serif;
+    font-size: 16px;
+    color: #1e291e;
+}
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-grid .day-name { text-align: center; font-weight: bold; padding: 4px; }
+/* Source / AI Citation
+ * Description: Uniform calendar cell height + click-to-open popover styling, so cells with many
+ *   tasks don't grow vertically and squash sibling cells in the same row.
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-28.
+ */
+.cal-cell {
+    height: 92px;
+    border: 1px solid #ddd;
+    padding: 6px;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    background: #fff;
+}
+.cal-cell.other-month { background: #f5f5f5; color: #aaa; }
+.cal-cell.today { background: #e8f4e8; }
+.cal-cell.has-events { cursor: pointer; transition: background 0.15s ease; }
+.cal-cell.has-events:hover { background: #eef4ee; }
+.cal-cell.has-events.today:hover { background: #d8eada; }
+.event-indicator {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    background: #506354;
+    color: #f5f7f5;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cal-popover-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+.cal-popover-overlay.open { display: flex; }
+.cal-popover-card {
+    background: #fff;
+    border-radius: 14px;
+    width: min(420px, 90vw);
+    max-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    overflow: hidden;
+}
+.cal-popover-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid #e1e6e2;
+    font-weight: 600;
+    color: #1e291e;
+}
+.cal-popover-close {
+    background: none;
+    border: none;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    color: #506354;
+}
+.cal-popover-list {
+    list-style: none;
+    margin: 0;
+    padding: 8px 16px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.cal-popover-list li {
+    padding: 8px 12px;
+    background: #f1f4f2;
+    border-left: 3px solid #506354;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #1e291e;
+}
+.cal-popover-empty {
+    background: transparent !important;
+    border-left: none !important;
+    color: #888;
+    text-align: center;
+    font-style: italic;
+}
+
+.cal {
+    margin: 1rem;
+}
+
+@media (max-width: 768px) {
+    .cal {
+        margin-left: 0.5rem;
+    }
+}

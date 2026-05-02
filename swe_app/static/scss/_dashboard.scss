@@ -1,0 +1,79 @@
+//DASHBOARD
+#dashboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .icon--text {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+  }
+
+  .welcome {
+    padding: 100px 20px;
+    background-color: $accent-muted;
+    color: $accent;
+    text-align: center;
+    margin: 20px;
+    font-family: "Montserrat", sans-serif;
+
+    border: 3px solid $accent;
+    border-radius: 12px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+  }
+
+  .sidebar {
+    .sidebar-btn {
+      margin: 2vh;
+      font-size: 3rem;
+      font-weight: bold;
+      color: $accent;
+
+      &::after {
+        background: $accent;
+        transition: all cubic-bezier(0.19, 1, 0.22, 1) 0.3s;
+      }
+    }
+  }
+
+  .logout-btn {
+    font-family: "Montserrat", sans-serif;
+    font-size: medium;
+    background-color: $accent;
+    color: $muted-white-color;
+    border: 3px solid $accent;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 8px 16px;
+    min-width: 100px;
+
+    border-radius: 12px;
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+
+    &:hover {
+      background-color: $muted-white-color;
+      border: 3px solid $muted-white-color;
+      color: $accent;
+      font-weight: 600;
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block app_layout %}{% endblock %}
+
+{% block content %}
+<div class="header header--compact">
+    <a href="{% url 'home' %}" class="montserrat-title header__home-link">
+        <header class="montserrat-title">TeamUVA</header>
+    </a>
+</div>
+
+<div id="register" class="center-wrapper">
+    <p class="loginsignup">
+    <a class="loginsignup-btn" href="{% url 'users_login' %}">
+        Login
+    </a>
+    or
+    <a class="loginsignup-btn" href="{% url 'users_signup' %}">
+        Sign Up
+    </a>
+    </p>
+</div>
+{% endblock %}
+

@@ -1,0 +1,105 @@
+{# Source / AI Citation #}
+{# Description: Files page — page title, sectioned file lists, .btn-pill action buttons, #}
+{#   custom hidden-input file picker (Choose file label + selected-name span). #}
+{# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'uploads.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="uploads">
+        <h1 class="files-page-title">Files</h1>
+
+        <div class="file-header">
+            <form method="post" enctype="multipart/form-data" class="upload-form">
+                {% csrf_token %}
+                <label for="id_file" class="btn-pill btn-pill--accent file-picker-label">
+                    Choose file
+                </label>
+                <span id="file-picker-name" class="file-picker-name">No file selected</span>
+                {{ form.file }}
+                <button type="submit" class="btn-pill btn-pill--primary">Upload</button>
+            </form>
+        </div>
+        <script>
+            (function () {
+                const input = document.getElementById('id_file');
+                const label = document.getElementById('file-picker-name');
+                if (!input || !label) return;
+                input.addEventListener('change', function () {
+                    label.textContent = input.files.length ? input.files[0].name : 'No file selected';
+                });
+            })();
+
+            // Source / AI Citation
+            // Description: Rename-file prompt — opens a window.prompt, writes the new name into
+            //   the hidden input, returns false on cancel/empty/no-change so the form doesn't submit.
+            // AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+            function promptRename(form, currentName) {
+                const next = window.prompt('Rename file to:', currentName);
+                if (next === null) return false;
+                const trimmed = next.trim();
+                if (!trimmed || trimmed === currentName) return false;
+                form.querySelector('input[name="new_name"]').value = trimmed;
+                return true;
+            }
+        </script>
+
+        <div class="file-list">
+            <h2 class="file-list-title">Your files</h2>
+            <ul>
+                {% for file in files %}
+                <li class="file-item">
+                    <div class="file-info">
+                        <a href="{{ file.file.url }}" target="_blank">{{ file.name }}</a>
+                        <span class="file-date">{{ file.uploaded_at|date:"M d, Y H:i" }}</span>
+                    </div>
+                    <div class="file-actions">
+                        <a href="{% url 'annotate_file' file.id %}" class="btn-pill btn-pill--primary">Annotate</a>
+                        <a href="{% url 'share_file' file.id %}" class="btn-pill btn-pill--accent">Share</a>
+                        <form method="post" class="inline-form" onsubmit="return promptRename(this, '{{ file.name|escapejs }}');">
+                            {% csrf_token %}
+                            <input type="hidden" name="rename_id" value="{{ file.id }}">
+                            <input type="hidden" name="new_name" value="">
+                            <button type="submit" class="btn-pill btn-pill--muted">Rename</button>
+                        </form>
+                        <form method="post" class="inline-form" onsubmit="return confirm('Delete \'{{ file.name|escapejs }}\'? This cannot be undone.');">
+                            {% csrf_token %}
+                            <input type="hidden" name="delete_id" value="{{ file.id }}">
+                            <button type="submit" class="btn-pill btn-pill--danger">Delete</button>
+                        </form>
+                    </div>
+                </li>
+                {% empty %}
+                <li id="empty-entry">No files uploaded.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {% if shared_files %}
+        <div class="file-list">
+            <h2 class="file-list-title">Shared with you</h2>
+            <ul>
+                {% for share in shared_files %}
+                <li class="file-item">
+                    <div class="file-info">
+                        <a href="{{ share.file.file.url }}" target="_blank">{{ share.file.name }}</a>
+                        <span class="file-date">shared by {{ share.shared_by.username }} · {{ share.shared_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="file-actions">
+                        {% if share.can_annotate %}
+                        <a href="{% url 'annotate_file' share.file.id %}" class="btn-pill btn-pill--primary">Annotate</a>
+                        {% else %}
+                        <a href="{% url 'annotate_file' share.file.id %}" class="btn-pill btn-pill--muted">View</a>
+                        {% endif %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}

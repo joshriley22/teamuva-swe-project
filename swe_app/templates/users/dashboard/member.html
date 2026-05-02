@@ -1,0 +1,211 @@
+{# Source / AI Citation #}
+{# Description: Member dashboard — header block with profile fields, three-bucket task layout #}
+{#   (overdue / today / upcoming) plus a Completed dropdown, Officers / Members rosters with #}
+{#   message buttons. linkify_files renders file attachments in task content as clickable chips. #}
+{# AI Use: Multiple AI-assisted edits with Claude (Anthropic) across 2026-04-26 → 2026-04-28. #}
+{# Notes: Inline citations remain on the substantive blocks for finer-grained attribution. #}
+{% extends 'base.html' %}
+{% load static %}
+{% load chat_extras %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block header %}
+    <div class="header">
+        <div class="dashboard-profile-picture">
+        {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" alt="Profile Picture">
+        {% else %}
+            <img src="{% static 'assets/account_circle.svg' %}" alt="Default Profile">
+        {% endif %}
+    </div>
+    <div class="header__divider"></div>
+    <div class="header_text">
+    <h2>Welcome back, {{ user.first_name }} 👋</h2>
+    <p>@{{ user.username }}</p>
+    {% if user.cio %}<p>{{ user.cio.name }}: Member</p>{% endif %}
+    {% if user.major %}<p>Major: {{ user.major }}</p>{% endif %}
+    {% if user.graduation_year %}<p>Graduation Year: {{ user.graduation_year }}</p>{% endif %}
+    <p>Joined: {{ user.date_joined|date:"M j, Y" }}</p>
+    {% if user.bio %}<p class="bio">{{ user.bio }}</p>{% endif %}
+    </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<title>Member Dashboard</title>
+<div id="dashboard">
+    <div class="front-page">
+        </div>
+
+    <div class="task-list">
+    <div class="task-header">
+        <span><b>Tasks</b></span>
+    </div>
+
+    <div class="task-scroll">
+
+    <div class="date-group">
+        <div class="date-label">Overdue Tasks</div>
+        {% if overdue_tasks %}
+        {% for task in overdue_tasks %}
+{#             <li>#}
+             <div class="task-card overdue">
+                 <span class="task-text">{{ task.content|linkify_files }}</span>
+                <span class="task-due">{{ task.end_time|date:"M j" }}</span>
+                <span class="task-badge badge-overdue">overdue</span>
+                    <!--                Source: Amazon Q (Claude 3.7)-->
+<!--                Date: 4-6-2026-->
+<!--                Prompt: "for the remove_task button how would I make it execute function remove_task onclick"-->
+                <form method="POST" action="{% url 'complete_task' task.id %}" class="task-action-form">
+                    {% csrf_token %}
+                    <button class="remove-task" title="Mark complete">×</button>
+                </form>
+                </div>
+        {% endfor %}
+        {% else %}
+        <div class="task-card empty-text">No Overdue Tasks.</div>
+    {% endif %}
+    </div>
+
+    <div class="date-group">
+        <div class="date-label">Today's Tasks</div>
+    {% if today_tasks %}
+        {% for task in today_tasks %}
+             <div class="task-card">
+                 <span class="task-text">{{ task.content|linkify_files }}</span>
+{#                <div class="times">#}
+{#                {% if task.start_time %}#}
+{#                <span>{{ task.start_time }}</span>#}
+{#                {% endif %}#}
+                 <span class="task-due">{{ task.end_time|date:"M j" }}</span>
+{#                <span>{{ task.end_time }}</span>#}
+{#                {% if task.end_time < now %}#}
+{#                <p class="overdue">Overdue!</p>#}
+{#                {% endif %}#}
+                    <!--                Source: Amazon Q (Claude 3.7)-->
+<!--                Date: 4-6-2026-->
+<!--                Prompt: "for the remove_task button how would I make it execute function remove_task onclick"-->
+                <form method="POST" action="{% url 'complete_task' task.id %}" class="task-action-form">
+                    {% csrf_token %}
+                    <button class="remove-task" title="Mark complete">×</button>
+                </form>
+                </div>
+        {% endfor %}
+        {% else %}
+        <div class="task-card empty-text">No Current Tasks.</div>
+    {% endif %}
+    </div>
+
+    <div class="date-group">
+        <div class="date-label">Upcoming Tasks</div>
+{#        <span><b>Upcoming Tasks</b></span>#}
+    {% if upcoming_tasks %}
+        {% for task in upcoming_tasks %}
+            <div class="task-card">
+                <span class="task-text">{{ task.content|linkify_files }}</span>
+{#                <div class="times">#}
+{#                {% if task.start_time %}#}
+{#                <span>{{ task.start_time }}</span>#}
+{#                {% endif %}#}
+                <span class="task-due">{{ task.end_time }}</span>
+{#                {% if task.end_time < now %}#}
+{#                <p class="overdue">Overdue!</p>#}
+{#                {% endif %}#}
+                <!--                Source: Amazon Q (Claude 3.7)-->
+<!--                Date: 4-6-2026-->
+<!--                Prompt: "for the remove_task button how would I make it execute function remove_task onclick"-->
+                <form method="POST" action="{% url 'complete_task' task.id %}" class="task-action-form">
+                    {% csrf_token %}
+                    <button class="remove-task" title="Mark complete">×</button>
+                </form>
+            </div>
+        {% endfor %}
+        {% else %}
+        <div class="task-card empty-text">No Upcoming Tasks.</div>
+    {% endif %}
+    </div>
+
+    {# Completed dropdown — tasks the user has marked complete via the × button. #}
+    <details class="completed-group">
+        <summary>Completed ({{ completed_tasks|length }})</summary>
+        {% if completed_tasks %}
+            {% for task in completed_tasks %}
+            <div class="task-card completed">
+                <span class="task-text">{{ task.content|linkify_files }}</span>
+                <span class="task-due">{{ task.end_time|date:"M j" }}</span>
+                <form method="POST" action="{% url 'complete_task' task.id %}" class="task-action-form">
+                    {% csrf_token %}
+                    <button class="remove-task" title="Mark not done">↺</button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="task-card empty-text">Nothing completed yet.</div>
+        {% endif %}
+    </details>
+
+</div>
+    </div>
+
+<div class="task-list">
+    <div class="task-header">
+        <span><b>Officers</b></span>
+    </div>
+    <table class="dashboard-table">
+        <tr><th>Username</th><th>Name</th><th>Email</th><th>Title</th><th>Contact</th></tr>
+        {% for officer in officers %}
+        <tr>
+            <td>{{ officer.username }}</td>
+            <td>{{ officer.get_full_name }}</td>
+            <td>{{ officer.email }}</td>
+            <td>
+                {% if officer.exec_role %}
+                    {{ officer.get_exec_role_display }}
+                {% elif officer.custom_role %}
+                    {{ officer.custom_role.name }}
+                {% else %}
+                    <span style="color:#aaa;">None</span>
+                {% endif %}
+            </td>
+            <td>
+                <form method="POST" action="{% url 'start_chat' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_ids" value="{{ officer.id }}">
+                    <button type="submit" class="msg-btn">Message</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No officers yet.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+<div class="task-list">
+    <div class="task-header">
+        <span><b>Members</b></span>
+    </div>
+    <table class="dashboard-table">
+        <tr><th>Username</th><th>Name</th><th>Email</th><th>Contact</th></tr>
+        {% for member in members %}
+        <tr>
+            <td>{{ member.username }}</td>
+            <td>{{ member.get_full_name }}</td>
+            <td>{{ member.email }}</td>
+            <td>
+                <form method="POST" action="{% url 'start_chat' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_ids" value="{{ member.id }}">
+                    <button type="submit" class="msg-btn">Message</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No members yet.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+</div>
+{% endblock %}

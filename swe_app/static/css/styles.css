@@ -1,0 +1,815 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Rammetto+One&family=Rampart+One&display=swap");
+.montserrat-title {
+  font-family: "Montserrat", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: bold;
+  font-style: normal;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100vh;
+  background: #e7efe9;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Source / AI Citation
+ * Description: Global styling for the native "Choose File" button (input[type=file]::file-selector-button)
+ *   so the upload pickers in account settings and the files page match the rest of the dark-pill button look.
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+ */
+input[type="file"]::file-selector-button {
+  font-family: "Montserrat", sans-serif;
+  font-size: 13px;
+  background-color: #1e291e;
+  color: #d6d6d6;
+  border: 2px solid #1e291e;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-right: 10px;
+  transition: all 0.2s ease;
+}
+input[type="file"]::file-selector-button:hover {
+  background-color: #d6d6d6;
+  color: #1e291e;
+  border-color: #d6d6d6;
+}
+
+.app-layout {
+  display: grid;
+  grid-template-columns: 96px minmax(0,1fr);
+  min-height: 100vh;
+}
+
+
+/**
+/* Source / AI Citation
+ * Description: Adjusting page scale for window size
+ * AI Use: Generated with ChatGPT on 2026-04-28.
+ */
+
+.page-scale {
+  transform: none;
+  width: 100%;
+  min-height:100vh;
+}
+
+p, div, a, button {
+  font-family: "Montserrat", sans-serif;
+}
+
+.center-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  color: #1e291e;
+  border: 2px solid #8ea394;
+  border-radius: 12px;
+  background: #aec6b4;
+  padding: 1rem 1.5rem;
+  min-height: 9rem;
+  /*margin-bottom: 5px;*/
+  margin-left: 4px;
+  margin-right:4px;
+  transition: width 0.3s ease;
+}
+/* Source / AI Citation
+ * Description: Compact-header variant used on the home, login, and signup
+ *   pages plus the "TeamUVA" home link styling (no underline, inherits color).
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-28.
+ */
+.header.header--compact {
+  padding: 0.5rem 1.5rem;
+  min-height: 4rem;
+}
+.header__home-link,
+.header__home-link:hover,
+.header__home-link:visited,
+.header__home-link:focus {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+.header--compact .montserrat-title {
+  font-size: 1.75rem;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.header__divider {
+  height: 8rem;
+  border-radius: 12px;
+  border: 2px solid #8ea394;
+}
+
+.header_text {
+  display: flex;
+  flex-direction: column;
+  padding-left: 1.5rem;
+  transition: width 0.3s ease;
+}
+
+/*.header__item--right {*/
+/*  margin-left: auto;*/
+/*}*/
+
+.dashboard-profile-picture img {
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: auto;
+  overflow-x: auto;
+  border: 2px solid #8ea394;
+}
+
+.profile-picture-section .dashboard-profile-picture img {
+  width: 180px;
+  height: 180px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0 25px;
+  height: 50px;
+  font-size: 16px;
+  line-height: 50px;
+  border-radius: 25px;
+  background-color: #f1f1f1;
+}
+
+.chip img {
+  float: left;
+  margin: 0 10px 0 -25px;
+  height: 50px;
+  width: 50px;
+  border-radius: 50%;
+
+}
+
+
+/* Source / AI Citation
+ * Description: Sidebar polish pass — softer right edge (single border + inset shadow instead of
+ *   the full 2px frame), tighter link/button padding, and a less aggressive hover (scale 1.1
+ *   instead of 1.5 on the icon, mid-tone hover background instead of jumping to near-black).
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+ *   Prompt Summary: "Polish the sidebar — make the hover transitions less harsh and tone down
+ *     the icon hover scale; keep the existing color palette."
+ * Notes: Hover background uses #506354 (mid sage) instead of #1e291e (near-black) so the
+ *   transition isn't a hard flash on hover.
+ */
+.sidebar {
+  border: 2px solid #506354;
+  font-size: small;
+  background-color: #657d6a;
+  color: #f1f4f2;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s ease;
+  height: 100vh;
+  width: 100%;
+  position: sticky;         /* stays on scroll */
+  top: 0;
+  /*padding-block: 0.75rem;*/
+  /*box-shadow: inset -1px 0 0 rgba(30, 41, 30, 0.08);*/
+}
+
+.sidebar-nav {
+  flex: 1;
+}
+
+.sidebar__button {
+  /*background: none;*/
+  border: none;
+  cursor: pointer;
+  display: block;
+  background-color: #657d6a;
+  text-align: left;
+  /*padding: 14px 16px;*/
+  color: #f1f4f2;
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 8px;
+  font-family: "Montserrat", sans-serif;
+  font-size: inherit;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  padding: 14px 16px;
+}
+.sidebar__button--logout {
+  margin-top:auto;
+}
+.sidebar__button:hover {
+  background-color: #1e291e;
+  color: #f1f4f2;
+}
+.sidebar__form {
+  margin: 0;
+}
+.sidebar__menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+
+  width: 100%;
+}
+
+.sidebar__link,
+.sidebar__button,
+.sidebar__iconlink {
+  width: 100%;
+  text-align: left;
+}
+
+.sidebar__item {
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-content: center;
+  gap: 0.5rem;
+
+}
+
+.sidebar__item--right {
+  margin-left: auto;
+}
+.sidebar__link {
+  display: block;
+  color: #f1f4f2;
+  text-align: center;
+  padding: 12px 14px;
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.sidebar__link:hover {
+  background-color: #1e291e;
+  color: #f1f4f2;
+}
+.sidebar__link__logout {
+
+  position:absolute;
+  bottom:0;
+}
+.sidebar__iconlink {
+  display: block;
+  color: #f1f4f2;
+  text-align: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: transform 0.2s ease;
+}
+.sidebar__iconlink:hover {
+  transform: scale(1.1);
+}
+
+.sidebar__iconlink img {
+
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.main-content {
+  /*padding: 24px;*/
+  min-width: 0;
+  overflow-x:hidden;
+}
+
+#register {
+  padding: 48px 24px;
+  background-color: #c5dcc9;
+  color: #1e291e;
+  text-align: center;
+  margin: 24px auto;
+  max-width: 640px;
+  font-family: "Montserrat", sans-serif;
+  border: 3px solid #1e291e;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+}
+#register h1 {
+  margin-bottom: 8px;
+}
+/* Source / AI Citation
+ * Description: Login/signup form layout — constrains form width, stacks
+ *   each Django <p> field row as label-over-input, applies uniform input
+ *   styling with focus ring, and tames Django's default helptext/errorlist
+ *   rendering (no bullets, smaller red error text).
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-28.
+ */
+#register form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+#register form p {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  margin: 0;
+  text-align: left;
+}
+#register form p > label {
+  font-weight: 600;
+  font-size: 0.9em;
+}
+#register form input,
+#register form select,
+#register form textarea {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.95em;
+  color: #1e291e;
+  background-color: #ffffff;
+  border: 2px solid #1e291e;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+#register form input:focus,
+#register form select:focus,
+#register form textarea:focus {
+  outline: none;
+  border-color: #2f6b3a;
+  box-shadow: 0 0 0 3px rgba(47, 107, 58, 0.2);
+}
+#register form textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+#register form .helptext,
+#register form ul:not(#pw-rules):not(.errorlist) {
+  display: block;
+  font-size: 0.95em;
+  color: #3a4a3d;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+#register form ul:not(#pw-rules):not(.errorlist) li {
+  margin: 1px 0;
+  list-style: none;
+}
+#register form .errorlist {
+  list-style: none;
+  padding: 0;
+  margin: 2px 0 0;
+  color: #b3261e;
+  font-size: 0.85em;
+  text-align: left;
+}
+#register .login-or-signup-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: medium;
+  padding: 10px 20px;
+  margin: 10px;
+  border-radius: 6px;
+}
+#register .login-or-signup-btn:hover {
+  transition: all cubic-bezier(0.19, 1, 0.22, 1) 0.3s;
+  color: white;
+  background-color: #1e291e;
+}
+#register .loginsignup-btn {
+  font-family: "Montserrat", sans-serif;
+  font-size: medium;
+  background-color: #1e291e;
+  color: #d6d6d6;
+  border: 3px solid #1e291e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px;
+  min-width: 100px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+#register .loginsignup-btn:hover {
+  background-color: #d6d6d6;
+  border: 3px solid #d6d6d6;
+  color: #1e291e;
+  font-weight: 600;
+}
+#register .alt-loginsignup-btn {
+  color: #1e291e;
+}
+#register .alt-loginsignup-btn:hover {
+  transition: all cubic-bezier(0.19, 1, 0.22, 1) 0.3s;
+  font-weight: bolder;
+}
+#register .google-signin-btn {
+  background-color: #1e291e;
+  color: #d6d6d6;
+  border: 3px solid #1e291e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  padding: 8px 16px;
+  min-width: 275px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+#register .google-signin-btn .google-signin-btn-icon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+#register .google-signin-btn:hover {
+  background-color: #d6d6d6;
+  border: 3px solid #d6d6d6;
+  color: #1e291e;
+  font-weight: 600;
+}
+/* Source / AI Citation
+ * Description: Client-side validation styling for login/signup — `.invalid`
+ *   marks failed fields, and `#pw-rules` is the live password requirements
+ *   checklist that toggles ✓ green / ✗ red as the user types.
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-28.
+ */
+#register .invalid {
+  border: 2px solid #b3261e !important;
+  background-color: #fbe9e7;
+}
+#register .invalid-label {
+  color: #b3261e;
+  font-weight: 700;
+}
+#register .js-form-error {
+  color: #b3261e;
+  font-size: 0.9em;
+  margin: 4px 0 0;
+  text-align: left;
+}
+#register #pw-rules {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 4px;
+  text-align: left;
+  font-size: 1em;
+}
+#register #pw-rules li {
+  margin: 2px 0;
+}
+#register #pw-rules .pw-mark {
+  display: inline-block;
+  width: 1em;
+  margin-right: 6px;
+  font-weight: 700;
+}
+#register #pw-rules .pw-ok { color: #137333; }
+#register #pw-rules .pw-bad { color: #b3261e; }
+
+#dashboard {
+  /*display: flex;*/
+  /*flex-direction: column;*/
+  /*align-items: flex-start;*/
+  /*gap: 0.5rem;*/
+  width:100%;
+  /*margin-left: 10px;*/
+  /*padding-right: 5px;*/
+  /*margin-left:0;*/
+  padding: 0.5rem;
+  /*padding-right:0.5rem;*/
+  /*padding-left:0.5rem;*/
+  /*margin-right: 0.5rem;*/
+  /*margin-left: 0.25rem;*/
+
+}
+
+#dashboard .icon--text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+#dashboard .icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+#dashboard .welcome {
+  padding: 100px 20px;
+  background-color: #657d6a;
+  color: #1e291e;
+  text-align: center;
+  margin: 20px;
+  font-family: "Montserrat", sans-serif;
+  border: 3px solid #1e291e;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+#dashboard .sidebar .sidebar-btn {
+  margin: 2vh;
+  font-size: 3rem;
+  font-weight: bold;
+  color: #1e291e;
+}
+#dashboard .sidebar .sidebar-btn::after {
+  background: #1e291e;
+  transition: all cubic-bezier(0.19, 1, 0.22, 1) 0.3s;
+}
+#dashboard .logout-btn {
+  font-family: "Montserrat", sans-serif;
+  font-size: medium;
+  background-color: #1e291e;
+  color: #d6d6d6;
+  border: 3px solid #1e291e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px;
+  min-width: 100px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+#dashboard .logout-btn:hover {
+  background-color: #d6d6d6;
+  border: 3px solid #d6d6d6;
+  color: #1e291e;
+  font-weight: 600;
+}
+#dashboard .front-page {
+  margin-left: 8px;
+  width: 100%;
+  display:flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex:12;
+}
+
+#dashboard .tasks {
+
+}
+
+#dashboard .task-list {
+  /*border: 3px solid #1e291e;*/
+  /*border-radius: 10px;*/
+  /*flex: 1;*/
+  /*padding: 10px;*/
+  /*font-size: 22px;*/
+  /*!*min-height:400px;*!*/
+  /*!*overflow: hidden;*!*/
+  /*display: flex;*/
+  /*flex-direction: column;*/
+  min-width: 0;
+  width:100%;
+  overflow-x:auto;
+
+}
+
+.task-scroll {
+  overflow-y: auto;
+  max-height: none;
+  padding: 10px;
+  flex: 1;
+}
+
+#dashboard .task-list ul {
+  overflow-y: auto;
+  flex: 1;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#dashboard .task-list ul li {
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin: 10px 0;
+padding: 10px;
+border-radius: 5px;
+border: 3px solid #ccc;
+font-weight: 600;
+font-size: 18px;
+}
+
+#dashboard .remove-task{
+margin-left: 5px;
+cursor: pointer;
+background:none;
+border:none;
+font-size: 26px;
+}
+
+
+.account_info {
+  padding: 20px 20px;
+  background-color: #c2cfc5;
+  color: #1e291e;
+  text-align: center;
+  margin: 20px;
+  font-family: "Montserrat", sans-serif;
+  font-size: large;
+  font-weight: 600;
+  border: 3px solid #c2cfc5;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+.account_info input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #1e291e;
+  background-color: #c2cfc5;
+  font-family: "Montserrat", sans-serif;
+  font-size: 0.95rem;
+  transition: all 0.15s ease;
+}
+
+.account_info input:focus {
+  outline: none;
+  border-color: #1e291e;
+  background-color: #d6d6d6;
+}
+
+.account_info form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 400px;
+  background-color: #c2cfc5;
+}
+
+.account_info form p {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+  width: 100%;
+}
+
+.account_info label {
+  text-align: left;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.account_info button {
+  font-family: "Montserrat", sans-serif;
+  font-size: medium;
+  background-color: #1e291e;
+  color: #d6d6d6;
+  border: 3px solid #1e291e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px;
+  min-width: 100px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+.account_info button:hover {
+  background-color: #d6d6d6;
+  border: 3px solid #d6d6d6;
+  color: #1e291e;
+  font-weight: 600;
+}
+
+/*# sourceMappingURL=styles.css.map */
+
+/**
+# Source / AI Citation
+# Description: Reponsiveness to varying screen sizes
+# Source:
+# AI Use: Generated with ChatGPT on 2026-04-24.
+#   Prompt: "How to make the screen resize for the window size."
+# Notes: Added meta data tag in base.html.
+ */
+@media (max-width: 768px) {
+  .app-layout {
+    grid-template-columns: 60px 1fr;   /* stack layout */
+    height: 100vh;
+    overflow: auto;
+  }
+
+  .header {
+    margin-left: 0;
+    min-width: max-content;
+    /*margin-right: 2px;*/
+  }
+
+  .sidebar {
+    width: 55px;          /* stop sticking */
+    overflow: hidden;
+
+  }
+
+  .main-content {
+    padding: 16px;
+  }
+
+  .sidebar__label {
+    display: none;
+  }
+
+  .sidebar__icon {
+    font-size: medium;
+  }
+
+  .sidebar__link,
+  .sidebar__button {
+    text-align: center;
+    padding: 14px;
+  }
+
+
+  .header_text {
+    flex-direction: column;  /* stack text above picture */
+    align-items: flex-start; /* left-align text */
+    width: auto;
+    gap: 0;
+  }
+
+  .dashboard {
+    margin-left: 0.5rem;
+    margin-right: 0.5rem;
+  }
+
+  .front-page {
+    margin-left: 3px;
+  }
+
+  .dashboard-profile-picture {
+    width: 100px;
+    height: 100px;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .dashboard-profile-picture img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    overflow-x: auto;
+  }
+}

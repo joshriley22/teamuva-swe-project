@@ -1,0 +1,10 @@
+django
+gunicorn
+psycopg2-binary
+python-dotenv # for local only, but good to have when using pip install -r requirements.txt
+requests
+whitenoise
+django-storages[s3]
+pillow
+
+yfinance

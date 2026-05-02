@@ -1,0 +1,440 @@
+:root {
+    --bg: #f3f3f3;
+    --surface: #dddddd;
+    --surface-2: #cfcfcf;
+    --border: rgba(0, 0, 0, 0.06);
+    --accent: #1e291e;
+    --accent-soft: rgba(86, 158, 96, 0.15);
+    --text: #191818;
+    --muted: #7d887f;
+    --radius: 18px;
+}
+
+/* Source / AI Citation
+ * Description: .filter-btn pill styling so the inbox filter icon matches the dark-on-sage button look.
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+ */
+.filter-btn {
+    background-color: #1e291e;
+    border: 2px solid #1e291e;
+    border-radius: 8px;
+    padding: 6px 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+.filter-btn img {
+    width: 18px;
+    height: 18px;
+    filter: invert(1);
+    display: block;
+}
+.filter-btn:hover {
+    background-color: #d6d6d6;
+    border-color: #d6d6d6;
+}
+.filter-btn:hover img {
+    filter: none;
+}
+
+
+
+
+
+.inbox {
+    margin-left: 1rem;
+    height: 100vh;
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+    min-height: 0;
+
+
+    #content {
+        margin-left: 1rem;
+        flex: 1;
+        display: flex;
+        flex-direction: row;
+        overflow: hidden;
+        min-height: 0;
+    }
+
+    body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .inbox_sidebar {
+        width: 320px;
+        flex-shrink: 0;
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .inbox_sidebar-header {
+        padding: 24px 20px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+    }
+
+    .inbox_sidebar-title {
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .chat-list {
+        flex: 1;
+        overflow-y: auto;
+        padding: 8px 0;
+    }
+
+    .chat-list::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .chat-list::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 4px;
+    }
+
+    .chat-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        transition: background 0.15s;
+        border-radius: 0;
+    }
+
+    .chat-item:hover {
+        background: var(--surface-2);
+    }
+
+    .chat-item.active {
+        background: var(--accent-soft);
+    }
+
+    .chat-avatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: #1e291e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 600;
+        color: #fff;
+        flex-shrink: 0;
+    }
+
+    .chat-meta {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .chat-name {
+        font-size: 14px;
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .chat-preview {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-top: 2px;
+    }
+
+    .chat-time {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: 'DM Mono', monospace;
+        flex-shrink: 0;
+    }
+
+    /* Source / AI Citation
+     * Description: Polished remove-chat (leave) button, tightened chat-item row layout, and a
+     *   centered chat-row wrapper so the X button doesn't push the chat tile around when present.
+     * AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+     */
+    .chat-row {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding-right: 8px;
+    }
+    .chat-row .chat-item {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .remove-btn {
+        background: transparent;
+        border: none;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        padding: 6px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        opacity: 0;
+        transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .chat-row:hover .remove-btn {
+        opacity: 1;
+    }
+    .remove-btn:hover {
+        background: rgba(192, 57, 43, 0.12);
+        color: #c0392b;
+    }
+
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 200px;
+        color: var(--muted);
+        font-size: 14px;
+        gap: 8px;
+    }
+
+    .empty-state svg {
+        opacity: 0.3;
+    }
+
+    /* ── Right panel ── */
+
+    .main-panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        gap: 12px;
+        position: relative;
+    }
+
+    .main-panel svg {
+        opacity: 0.2;
+    }
+
+    .main-panel p {
+        font-size: 15px;
+    }
+
+    .main-panel small {
+        font-size: 12px;
+        color: var(--muted);
+        opacity: 0.6;
+    }
+
+    #chatFrame {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: none;
+    }
+
+    .chat-frame {
+        flex: 1;
+        width: 100%;
+        height: 100%;
+        border: none;
+        display: none;
+    }
+
+    .chat-frame.active {
+        display: block;
+    }
+
+    /* New chat button */
+
+    .new-chat-btn {
+        margin: 12px 16px;
+        padding: 10px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        width: calc(100% - 32px);
+        transition: background 0.15s;
+    }
+
+    .new-chat-btn:hover {
+        background: #7d887f;
+    }
+
+    /* Modal */
+
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 100;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-overlay.open {
+        display: flex;
+    }
+
+    .modal {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 24px;
+        width: 360px;
+        max-height: 500px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .modal-title {
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .user-list {
+        overflow-y: auto;
+        max-height: 400px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+    }
+
+    .user-list::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .user-list::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 4px;
+    }
+
+    .user-option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+
+    .user-option:hover {
+        background: var(--surface-2);
+    }
+
+    .user-option input {
+        accent-color: var(--accent);
+        width: 16px;
+        height: 16px;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .modal-cancel {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-family: 'DM Sans', sans-serif;
+    }
+
+    .modal-start {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: none;
+        background: var(--accent);
+        color: #fff;
+        cursor: pointer;
+        font-family: 'DM Sans', sans-serif;
+        font-weight: 500;
+    }
+
+    /* Source / AI Citation
+     * Description: .modal-clear (red outlined Clear-All button) and .filter-list (compact labeled
+     *   checkbox rows) for the chat-filter modal so it doesn't reuse the .user-list contact-picker styling.
+     * AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+     */
+    .modal-clear {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: 1px solid #c0392b;
+        background: transparent;
+        color: #c0392b;
+        cursor: pointer;
+        font-family: 'DM Sans', sans-serif;
+        font-weight: 500;
+        transition: background 0.15s ease, color 0.15s ease;
+    }
+    .modal-clear:hover {
+        background: #c0392b;
+        color: #fff;
+    }
+
+    .filter-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 4px 0 8px;
+    }
+    .filter-list label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: transparent;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background 0.15s ease;
+    }
+    .filter-list label:hover {
+        background: var(--surface-2);
+    }
+    .filter-list input[type="checkbox"] {
+        accent-color: var(--accent);
+        width: 16px;
+        height: 16px;
+    }
+}

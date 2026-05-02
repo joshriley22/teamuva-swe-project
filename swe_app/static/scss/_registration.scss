@@ -1,0 +1,124 @@
+//home.html css styling
+//LOGIN & SIGNUP
+#register {
+  padding: 100px 20px;
+  background-color: $accent-muted;
+  color: $accent;
+  text-align: center;
+  margin: 20px;
+  font-family: "Montserrat", sans-serif;
+
+  border: 3px solid $accent;
+  border-radius: 12px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+
+  form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+  }
+
+  form p {
+    text-align: center;
+    margin: 0;
+  }
+
+  input {
+    display: block;
+    margin: 8px auto;
+  }
+
+  .login-or-signup-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: medium;
+    padding: 10px 20px;
+    margin: 10px;
+    border-radius: 6px;
+
+    &:hover {
+      transition: all cubic-bezier(0.19, 1, 0.22, 1) 0.3s;
+      color: white;
+      background-color: $accent;
+    }
+  }
+
+  .loginsignup-btn {
+    font-family: "Montserrat", sans-serif;
+    font-size: medium;
+    background-color: $accent;
+    color: $muted-white-color;
+    border: 3px solid $accent;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 8px 16px;
+    min-width: 100px;
+
+    border-radius: 12px;
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+
+    &:hover {
+      background-color: $muted-white-color;
+      border: 3px solid $muted-white-color;
+      color: $accent;
+      font-weight: 600;
+    }
+  }
+
+  .alt-loginsignup-btn {
+    color: $accent;
+
+    &:hover {
+      transition: all cubic-bezier(0.19, 1, 0.22, 1) 0.3s;
+      font-weight: bolder;
+    }
+  }
+
+  .google-signin-btn {
+    background-color: $accent;
+    color: $muted-white-color;
+    border: 3px solid $accent;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+    padding: 8px 16px;
+    min-width: 275px;
+
+    border-radius: 999px;
+    text-decoration: none;
+
+    transition: all 0.2s ease;
+
+    .google-signin-btn-icon {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    &:hover {
+      background-color: $muted-white-color;
+      border: 3px solid $muted-white-color;
+      color: $accent;
+      font-weight: 600;
+    }
+  }
+}

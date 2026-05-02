@@ -1,0 +1,196 @@
+/* Source / AI Citation
+ * Description: Announcements page styling including post form, announcement cards, and officers-only badge
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-05.
+ *   Prompt Summary: "Style an announcements page with a post form, announcement cards, and an officers-only badge."
+ * Notes: Colors and border radius adjusted to match existing project theme.
+ */
+
+.announcements-page {
+    max-width: 720px;
+    margin: 30px auto;
+    padding: 0 20px;
+    font-family: "Montserrat", sans-serif;
+}
+
+.announcements-page h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #1e291e;
+    margin-bottom: 24px;
+}
+
+.announcement-card {
+    background: #ffffff;
+    border: 1px solid #c8d4cb;
+    border-left: 4px solid #506354;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(30, 41, 30, 0.06);
+}
+
+.announcement-card .announcement-meta {
+    font-size: 12px;
+    color: #506354;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.announcement-card .announcement-meta > span:first-of-type {
+    color: #1e291e;
+    font-weight: 700;
+}
+
+.announcement-card .announcement-content {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #1e291e;
+    white-space: pre-wrap;
+}
+
+.badge-officers {
+    background: #1e291e;
+    color: #d6d6d6;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.empty-state {
+    color: #7d887f;
+    font-size: 14px;
+    text-align: center;
+    padding: 40px 0;
+}
+
+.post-form {
+    background: #c2cfc5;
+    border: 2px solid #1e291e;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 28px;
+}
+
+.post-form h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e291e;
+    margin-bottom: 12px;
+}
+
+.post-form textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #1e291e;
+    background: #e8f0e9;
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    margin-bottom: 10px;
+}
+
+.post-form textarea:focus {
+    outline: none;
+    border-color: #1e291e;
+}
+
+.post-form .form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.post-form label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1e291e;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.post-form .submit-btn {
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    background: #1e291e;
+    color: #d6d6d6;
+    border: 2px solid #1e291e;
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.post-form .submit-btn:hover {
+    background: #d6d6d6;
+    border-color: #d6d6d6;
+    color: #1e291e;
+}
+.search-bar {
+    margin-bottom: 20px;
+}
+
+.search-input {
+    width:100%;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 2px solid #1e291e;
+    background: #e8f0e9;
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    color: #1e291e;
+    box-sizing:border-box;
+    transition: border-color 0.2s ease;
+}
+
+.search-input::placeholder {
+    color: #7d887f;
+}
+
+.search-input:focus {
+    outline:none;
+    border-color: #657d6a;
+}
+
+.announcement-card.pinned {
+    background: #7a9480;
+}
+
+.pin-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.pin-form {
+    margin-left:auto;
+}
+
+.pin-btn {
+    font-family: "Montserrat", sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: #1e291e;
+    background: transparent;
+    border: 1px solid #1e291e;
+    border-radius: 999px;
+    padding: 2px 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.pin-btn:hover {
+    background: #1e291e;
+    color: #d6d6d6;
+}

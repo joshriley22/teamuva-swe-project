@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{# Source / AI Citation #}
+{# Description: Calendar page template #}
+{# AI Use: Generated with Amazon Q (Claude 3.7) on 2026-04-06. #}
+{#   Prompt Summary: "how would I create a calendar in the user_calendar.html" #}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/calendar.css' %}">
+{% endblock %}
+
+{% block content %}
+    <div class="cal">
+
+
+<div class="cal-nav">
+    <button id="prev">&#8249;</button>
+    <strong id="month-label"></strong>
+    <button id="next">&#8250;</button>
+</div>
+<div class="cal-grid" id="cal-grid"></div>
+
+{# Source / AI Citation #}
+{# Description: Tasks-on-day popover — clicking a calendar cell opens a modal with the full list #}
+{#   of tasks for that date so the cells stay a fixed size instead of shrinking sibling cells. #}
+{# AI Use: Generated with Claude (Anthropic) on 2026-04-28. #}
+<div class="cal-popover-overlay" id="cal-popover" onclick="if(event.target===this) closeCalPopover()">
+    <div class="cal-popover-card">
+        <div class="cal-popover-header">
+            <span id="cal-popover-date"></span>
+            <button type="button" class="cal-popover-close" onclick="closeCalPopover()">×</button>
+        </div>
+        <ul class="cal-popover-list" id="cal-popover-list"></ul>
+    </div>
+</div>
+
+<script>
+const events = {{ events_json|safe }};
+const eventMap = {};
+events.forEach(e => {
+    if (!eventMap[e.date]) eventMap[e.date] = [];
+    eventMap[e.date].push(e.title);
+});
+
+const DAY_NAMES = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let current = new Date();
+
+function formatDateLong(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('default', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+function linkifyEventText(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    let html = div.innerHTML;
+    const fileLinks = [];
+    html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function(match, name, url) {
+        if (!/^https?:\/\//.test(url)) return match;
+        fileLinks.push(`<a href="${url}" target="_blank" rel="noopener" class="file-chip">${name}</a>`);
+        return ` @@LINK${fileLinks.length - 1}@@ `;
+    });
+    html = html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    html = html.replace(/ @@LINK(\d+)@@ /g, function(_, i) { return fileLinks[parseInt(i, 10)]; });
+    return html;
+}
+
+function openCalPopover(dateStr) {
+    const evs = eventMap[dateStr] || [];
+    document.getElementById('cal-popover-date').textContent = formatDateLong(dateStr);
+    const list = document.getElementById('cal-popover-list');
+    list.innerHTML = '';
+    if (!evs.length) {
+        const li = document.createElement('li');
+        li.className = 'cal-popover-empty';
+        li.textContent = 'No tasks on this day.';
+        list.appendChild(li);
+    } else {
+        evs.forEach(t => {
+            const li = document.createElement('li');
+            li.innerHTML = linkifyEventText(t);
+            list.appendChild(li);
+        });
+    }
+    document.getElementById('cal-popover').classList.add('open');
+}
+function closeCalPopover() {
+    document.getElementById('cal-popover').classList.remove('open');
+}
+
+function render() {
+    const year = current.getFullYear();
+    const month = current.getMonth();
+    document.getElementById('month-label').textContent =
+        new Date(year, month).toLocaleString('default', { month: 'long', year: 'numeric' });
+
+    const grid = document.getElementById('cal-grid');
+    grid.innerHTML = DAY_NAMES.map(d => `<div class="day-name">${d}</div>`).join('');
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const prevDays = new Date(year, month, 0).getDate();
+    const today = new Date().toISOString().slice(0, 10);
+
+    // Previous month padding
+    for (let i = firstDay - 1; i >= 0; i--) {
+        grid.innerHTML += `<div class="cal-cell other-month">${prevDays - i}</div>`;
+    }
+
+    // Current month — render minimal pill instead of stacked event titles, with click-to-open popover.
+    for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const isToday = dateStr === today ? ' today' : '';
+        const evCount = (eventMap[dateStr] || []).length;
+        const indicator = evCount
+            ? `<div class="event-indicator">${evCount} task${evCount > 1 ? 's' : ''}</div>`
+            : '';
+        grid.innerHTML += `<div class="cal-cell has-events${isToday}" data-date="${dateStr}"><strong>${d}</strong>${indicator}</div>`;
+    }
+
+    // Next month padding
+    const totalCells = firstDay + daysInMonth;
+    const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+    for (let d = 1; d <= remaining; d++) {
+        grid.innerHTML += `<div class="cal-cell other-month">${d}</div>`;
+    }
+
+    // Wire click-to-open after innerHTML rebuild.
+    grid.querySelectorAll('.cal-cell.has-events').forEach(cell => {
+        cell.addEventListener('click', () => openCalPopover(cell.dataset.date));
+    });
+}
+
+document.getElementById('prev').onclick = () => { current.setMonth(current.getMonth() - 1); render(); };
+document.getElementById('next').onclick = () => { current.setMonth(current.getMonth() + 1); render(); };
+render();
+</script>
+        </div>
+{% endblock %}

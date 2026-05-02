@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/portfolio.css' %}">
+{% endblock %}
+{% block content %}
+    <div class="portfolio-container">
+<div class="portfolio-summary">
+    <h3>Watchlist Summary</h3>
+    <p>Total Value: ${{ total_value }}</p>
+    <p>Total Gain/Loss: ${{ total_gain_loss }} ({{ total_gain_loss_pct }}%)</p>
+</div>
+
+    <div class="adjust-portfolio">
+    <h1>Adjust Watchlist</h1>
+        <br>
+        <p><i>*All stock names are according to Yahoo Finance</i></p>
+        <br>
+        <h3>Add Shares</h3>
+        <form method="POST" action="{% url 'add_holding' %}" class="role-create-form">
+        {% csrf_token %}
+        <label for="short_name">Short Name: </label>
+        <input id="short_name" type="text" name="short_name" value="{{ holding.ticker }}" placeholder="Enter Ticker">
+        <label for="shares">Shares: </label>
+        <input id="shares" type="number" name="shares" value="{{ holding.shares }}">
+        <button class="adjust-btn" type="submit">Add</button>
+        </form>
+
+        {% if messages %}
+            {% for message in messages %}
+                {{ message }}
+            {% endfor %}
+        {% endif %}
+        <br>
+
+        <h3>Remove Holding</h3>
+        <form method="POST" action="{% url 'remove_holding' %}" class="role-create-form">
+        {% csrf_token %}
+        <label for="short_name">Short Name: </label>
+        <input id="short_name" type="text" name="short_name" value="{{ holding.ticker }}" placeholder="Cut your losses... (e.g. ENRON)">
+        <button class="adjust-btn" type="submit">Delete</button>
+        </form>
+
+        <form method="POST" action="{% url 'clear_watchlist' %}">
+        {% csrf_token %}
+        <button class="adjust-btn clear" type="submit">Clear Watchlist</button>
+        </form>
+
+    </div>
+
+
+
+        <h2>Individual Holdings</h2>
+        {% for h in portfolio %}
+            <div class="chart-container">
+                <h3>{{ h.ticker }}</h3>
+                <p>
+                    Shares: {{ h.shares }}
+                </p>
+                <p>
+                    Current Price: ${{ h.current_price }}
+                </p>
+                <canvas id="chart-{{ h.ticker }}"></canvas>
+            </div>
+        {% endfor %}
+
+    <!-- AI / Source Citation
+    Description: Using javascript to plot individual and aggregate charts in html
+    Source / AI Use: ChatGPT (04-26-2026)
+    -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const chartData = {{ chart_data|safe }};
+
+for (const [ticker, data] of Object.entries(chartData)) {
+    const ctx = document.getElementById(`chart-${ticker}`);
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: data.labels,
+      datasets: [{
+        label: ticker,
+        data: data.prices,
+        borderColor: "#506354",
+        backgroundColor: "rgba(80, 99, 84, 0.1)",
+        borderWidth: 2,
+        pointRadius: 0,
+        tension: 0.3,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { ticks: { callback: val => "$" + val } }
+      }
+    }
+  });
+}
+</script>
+    </div>
+{% endblock %}

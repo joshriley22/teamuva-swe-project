@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+{% block navbar %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block header %}
+    <div class="header">
+    <div class="header__divider"></div>
+    <div class="header_text">
+    <h2>Welcome back, Administrator {{ user.first_name }} 👋</h2>
+    <p>@{{ user.username }}</p>
+{#    <p>Position: Member</p>#}
+    {% if user.cio %}<p>{{ user.cio.name }}: Administrator</p>{% endif %}
+{#    <p class="icon--text">#}
+{#        <img src="{% static 'assets/markunread_mailbox.svg' %}" alt="Email" class="icon">#}
+{#        <span>{{ user.email }}</span>#}
+{#    </p>#}
+    </div>
+    </div>
+{% endblock %}
+
+{% block app_layout %}
+{% endblock %}
+{% block content %}
+<div id="dashboard">
+    <div class="front-page front-page--stack">
+    <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h1>Admin Dashboard</h1>
+        <form method="post" action="{% url 'users_logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="logout-btn">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                Logout
+            </button>
+        </form>
+    </div>
+    <form class="cio-selector-row" method="GET" action="">
+        <label class="cio-selector-label" for="cio-select">Managing CIO:</label>
+        <select id="cio-select" name="cio_id" class="cio-select" onchange="this.form.submit()">
+            <option value="" disabled {% if not selected_cio_id %}selected{% endif %}>Select a CIO...</option>
+            {% for cio in cios %}
+            <option value="{{ cio.id }}" {% if selected_cio_id == cio.id|stringformat:"s" %}selected{% endif %}>
+                {{ cio.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {# Source / AI Citation #}
+    {# Description: "Manage CIOs" panel — create-CIO form and chip-style list with delete buttons for the user_admin dashboard #}
+    {# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+    {#   Prompt: "Add a Manage CIOs section to the user_admin dashboard so user admins can create and delete CIOs." #}
+    {# Notes: Reused the chip-style markup pattern already used for custom roles on the officer dashboard for visual consistency. #}
+    <p class="dashboard-section-title" style="margin-top:20px;">Manage CIOs</p>
+    <form method="POST" action="{% url 'create_cio' %}" class="role-create-form">
+        {% csrf_token %}
+        <input type="text" name="name" placeholder="New CIO name..." required>
+        <button type="submit" class="msg-btn">+ Add CIO</button>
+    </form>
+    <div class="role-chip-list">
+        {% for cio in cios %}
+        <span class="role-chip">
+            {{ cio.name }}
+            <form method="POST" action="{% url 'delete_cio' cio.id %}">
+                {% csrf_token %}
+                <button type="submit" class="role-chip__delete"
+                    onclick="return confirm('Delete CIO {{ cio.name }}? Members of this CIO will be unassigned.')">×</button>
+            </form>
+        </span>
+        {% empty %}
+        <span style="color:#aaa;">No CIOs yet.</span>
+        {% endfor %}
+    </div>
+
+    <div class="task-list">
+    <div class="task-header">
+        <p class="dashboard-section-title">Officers{% if selected_cio %} — {{ selected_cio.name }}{% endif %}</p>
+    </div>
+    <table class="dashboard-table">
+        <tr><th>Username</th><th>Name</th><th>Email</th><th>Availability</th><th>Role</th><th>Actions</th></tr>
+        {% for officer in officers %}
+        <tr>
+            <td>{{ officer.username }}</td>
+            <td>{{ officer.get_full_name }}</td>
+            <td>{{ officer.email }}</td>
+            <td>{{ officer.available }}</td>
+            <td>
+                {% if officer.exec_role %}
+                    {{ officer.get_exec_role_display }}
+                {% elif officer.custom_role %}
+                    {{ officer.custom_role.name }}
+                {% else %}
+                    <span style="color:#aaa;">None</span>
+                {% endif %}
+            </td>
+            <td>
+                <button type="submit" form="demote_form_{{ officer.id }}" class="remove-btn"
+                    onclick="return confirm('Demote {{ officer.username }} to member?')">Demote</button>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No officers found.</td></tr>
+        {% endfor %}
+    </table>
+
+    {% for officer in officers %}
+    <form id="demote_form_{{ officer.id }}" method="POST" action="{% url 'demote_officer' officer.id %}{% if selected_cio_id %}?cio_id={{ selected_cio_id }}{% endif %}" style="display:none;">{% csrf_token %}</form>
+    {% endfor %}
+    </div>
+
+    <div class="task-list">
+        <div class="task-header">
+            <p class="dashboard-section-title" style="margin-top:20px;">Members{% if selected_cio %} — {{ selected_cio.name }}{% endif %}</p>
+        </div>
+        <table class="dashboard-table">
+        <tr><th>Username</th><th>Name</th><th>Email</th><th>Availability</th><th>Actions</th></tr>
+        {% for member in members %}
+        <tr>
+            <td>{{ member.username }}</td>
+            <td>{{ member.get_full_name }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.available }}</td>
+            <td>
+                <button type="submit" form="promote_form_{{ member.id }}" class="msg-btn"
+                onclick="return confirm('Promote {{ member.username }} to officer?')">Promote</button>
+                <button type="submit" form="remove_form_{{ member.id }}" class="remove-btn"
+                onclick="return confirm('Remove {{ member.username }} from the organization?')">Remove</button>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No members found.</td></tr>
+        {% endfor %}
+    </table>
+        {% for member in members %}
+        <form id="promote_form_{{ member.id }}" method="POST" action="{% url 'promote_member' member.id %}{% if selected_cio_id %}?cio_id={{ selected_cio_id }}{% endif %}" style="display:none;">{% csrf_token %}</form>
+        <form id="remove_form_{{ member.id }}" method="POST" action="{% url 'remove_member' member.id %}{% if selected_cio_id %}?cio_id={{ selected_cio_id }}{% endif %}" style="display:none;">{% csrf_token %}</form>
+        {% endfor %}
+    </div>
+
+</div>
+
+
+{% endblock %}

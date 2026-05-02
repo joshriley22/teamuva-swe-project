@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load chat_extras %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block header %}
+    <div class="header">
+        <div class="dashboard-profile-picture">
+        {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" alt="Profile Picture">
+        {% else %}
+            <img src="{% static 'assets/account_circle.svg' %}" alt="Default Profile">
+        {% endif %}
+    </div>
+    <div class="header__divider"></div>
+    <div class="header_text">
+    <h2>Welcome back, {{ user.first_name }} 👋</h2>
+    <p>@{{ user.username }}</p>
+    {% if user.cio %}<p>{{ user.cio.name }}: Officer</p>{% endif %}
+    {% if user.major %}<p>Major: {{ user.major }}</p>{% endif %}
+    {% if user.graduation_year %}<p>Graduation Year: {{ user.graduation_year }}</p>{% endif %}
+    <p>Joined: {{ user.date_joined|date:"M j, Y" }}</p>
+    {% if user.bio %}<p class="bio">{{ user.bio }}</p>{% endif %}
+    </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+<title>Officer Dashboard</title>
+<div id="dashboard">
+    <div class="front-page front-page--stack">
+    <div class="task-list">
+    <div class="task-header">
+        <span><b>Tasks</b></span>
+    </div>
+
+    <div class="task-scroll">
+
+    <div class="date-group">
+        <div class="date-label">Overdue Tasks</div>
+        {% if overdue_tasks %}
+        {% for task in overdue_tasks %}
+             <div class="task-card overdue">
+                 <span class="task-text">{{ task.content|linkify_files }}</span>
+                <span class="task-due">{{ task.end_time|date:"M j" }}</span>
+                <span class="task-badge badge-overdue">overdue</span>
+                <form method="POST" action="{% url 'complete_task' task.id %}" class="task-action-form">
+                    {% csrf_token %}
+                    <button class="remove-task" title="Mark complete">×</button>
+                </form>
+                </div>
+        {% endfor %}
+        {% else %}
+        <div class="task-card empty-text">No Overdue Tasks.</div>
+        {% endif %}
+    </div>
+
+    <div class="date-group">
+        <div class="date-label">Today's Tasks</div>
+        {% if today_tasks %}
+        {% for task in today_tasks %}
+             <div class="task-card">
+                 <span class="task-text">{{ task.content|linkify_files }}</span>
+                 <span class="task-due">{{ task.end_time|date:"M j" }}</span>
+                <form method="POST" action="{% url 'complete_task' task.id %}" class="task-action-form">
+                    {% csrf_token %}
+                    <button class="remove-task" title="Mark complete">×</button>
+                </form>
+                </div>
+        {% endfor %}
+        {% else %}
+        <div class="task-card empty-text">No Current Tasks.</div>
+        {% endif %}
+    </div>
+
+    <div class="date-group">
+        <div class="date-label">Upcoming Tasks</div>
+        {% if upcoming_tasks %}
+        {% for task in upcoming_tasks %}
+            <div class="task-card">
+                <span class="task-text">{{ task.content|linkify_files }}</span>
+                <span class="task-due">{{ task.end_time|date:"M j" }}</span>
+                <form method="POST" action="{% url 'complete_task' task.id %}" class="task-action-form">
+                    {% csrf_token %}
+                    <button class="remove-task" title="Mark complete">×</button>
+                </form>
+            </div>
+        {% endfor %}
+        {% else %}
+        <div class="task-card empty-text">No Upcoming Tasks.</div>
+        {% endif %}
+    </div>
+
+    <details class="completed-group">
+        <summary>Completed ({{ completed_tasks|length }})</summary>
+        {% if completed_tasks %}
+            {% for task in completed_tasks %}
+            <div class="task-card completed">
+                <span class="task-text">{{ task.content|linkify_files }}</span>
+                <span class="task-due">{{ task.end_time|date:"M j" }}</span>
+                <form method="POST" action="{% url 'complete_task' task.id %}" class="task-action-form">
+                    {% csrf_token %}
+                    <button class="remove-task" title="Mark not done">↺</button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="task-card empty-text">Nothing completed yet.</div>
+        {% endif %}
+    </details>
+
+    </div>
+    </div>{# task-list (Tasks) #}
+
+    <div class="task-list">
+    <div class="task-header">
+        <span><b>Custom Roles</b></span>
+    </div>
+        <form method="POST" action="{% url 'create_custom_role' %}" class="role-create-form">
+            {% csrf_token %}
+            <input type="text" name="name" placeholder="New role name..." required>
+            <button type="submit" class="msg-btn">+ Add Role</button>
+        </form>
+        <div class="role-chip-list">
+            {% for role in custom_roles %}
+            <span class="role-chip">
+                {{ role.name }}
+                <form method="POST" action="{% url 'delete_custom_role' role.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="role-chip__delete"
+                        onclick="return confirm('Delete role {{ role.name }}?')">×</button>
+                </form>
+            </span>
+            {% empty %}
+            <span style="color:#aaa;">No custom roles yet.</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    {# Source / AI Citation #}
+    {# Description: "Pending Requests" panel — lists members who signed up for this CIO and are waiting for officer approval, with Approve / Deny buttons #}
+    {# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+    {#   Prompt: "On the officer dashboard, add a 'Pending Requests' panel above the Officers table that lists members of the officer's CIO with is_approved=False and gives Approve / Deny buttons." #}
+    {# Notes: Empty state hides the table headers via {% empty %} branch and shows a friendly placeholder. #}
+    <div class="task-list">
+    <div class="task-header">
+        <span><b>Pending Requests</b></span>
+    </div>
+    {% if pending_members %}
+    <table class="dashboard-table">
+{#        <tr><th>Username</th><th>Name</th><th>Email</th><th>Availability</th><th>Actions</th><th>Role</th><th>Contact</th></tr>#}
+        <tr><th>Username</th><th>Name</th><th>Email</th><th>Major</th><th>Grad Year</th><th>Actions</th></tr>
+        {% for pm in pending_members %}
+        <tr>
+            <td>{{ pm.username }}</td>
+            <td>{{ pm.get_full_name }}</td>
+            <td>{{ pm.email }}</td>
+            <td>{{ pm.major }}</td>
+            <td>{{ pm.graduation_year|default_if_none:'' }}</td>
+            <td>
+                <div class="action-cell">
+                    <form method="POST" action="{% url 'approve_member' pm.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="msg-btn">Approve</button>
+                    </form>
+                    <form method="POST" action="{% url 'deny_member' pm.id %}"
+                          onsubmit="return confirm('Deny {{ pm.username }}\'s request?');">
+                        {% csrf_token %}
+                        <button type="submit" class="role-chip__delete" style="font-size:14px;">Deny</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p style="color:#aaa; padding: 8px 0;">No pending requests.</p>
+    {% endif %}
+    </div>
+
+    <div class="task-list">
+    <div class="task-header">
+        <span><b>Officers</b></span>
+    </div>
+    <table class="dashboard-table">
+        <tr><th>Username</th><th>Name</th><th>Email</th><th>Availability</th><th>Role</th><th>Assign Role</th><th>Contact</th></tr>
+        {% for officer in officers %}
+        <tr>
+            <td>{{ officer.username }}</td>
+            <td>{{ officer.get_full_name }}</td>
+            <td>{{ officer.email }}</td>
+            <td>{{ officer.available }}</td>
+            <td>
+                {% if officer.exec_role %}
+                    {{ officer.get_exec_role_display }}
+                {% elif officer.custom_role %}
+                    {{ officer.custom_role.name }}
+                {% else %}
+                    <span style="color:#aaa;">None</span>
+                {% endif %}
+            </td>
+            <td>
+                <div class="action-cell">
+                    <select name="exec_role" form="assign_form_{{ officer.id }}">
+                        <option value="">-- None --</option>
+                        <option value="president" {% if officer.exec_role == 'president' %}selected{% endif %}>President</option>
+                        <option value="vice_president" {% if officer.exec_role == 'vice_president' %}selected{% endif %}>Vice President</option>
+                        <option value="secretary" {% if officer.exec_role == 'secretary' %}selected{% endif %}>Secretary</option>
+                        <option value="treasurer" {% if officer.exec_role == 'treasurer' %}selected{% endif %}>Treasurer</option>
+                        {% for role in custom_roles %}
+                        <option value="custom_{{ role.id }}" {% if officer.custom_role_id == role.id %}selected{% endif %}>{{ role.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" form="assign_form_{{ officer.id }}" class="msg-btn">Assign</button>
+                </div>
+            </td>
+            <td>
+                {% if officer != user %}
+                <form method="POST" action="{% url 'start_chat' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_ids" value="{{ officer.id }}">
+                    <button type="submit" class="msg-btn">Message</button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7">No officers found.</td></tr>
+        {% endfor %}
+    </table>
+
+    {% for officer in officers %}
+    <form id="assign_form_{{ officer.id }}" method="POST" action="{% url 'assign_exec_role' officer.id %}" style="display:none;">{% csrf_token %}</form>
+    {% endfor %}
+    </div>
+
+    <div class="task-list">
+    <div class="task-header">
+        <span><b>Members</b></span>
+    </div>
+    <table class="dashboard-table">
+        <tr><th>Username</th><th>Name</th><th>Email</th><th>Major</th><th>Grad Year</th><th>Availability</th><th>Contact</th><th>Actions</th></tr>
+        {% for member in members %}
+        <tr>
+            <td>{{ member.username }}</td>
+            <td>{{ member.get_full_name }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.major }}</td>
+            <td>{{ member.graduation_year|default_if_none:'' }}</td>
+            <td>{{ member.available }}</td>
+            <td>
+                <form method="POST" action="{% url 'start_chat' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_ids" value="{{ member.id }}">
+                    <button type="submit" class="msg-btn">Message</button>
+                </form>
+            </td>
+            <td>
+                <form method="POST" action="{% url 'ban_member' member.id %}"
+                      onsubmit="return confirm('Ban {{ member.username }} from this CIO?');">
+                    {% csrf_token %}
+                    <button type="submit" class="role-chip__delete" style="font-size:14px;">Ban</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8">No members found.</td></tr>
+        {% endfor %}
+    </table>
+    </div>
+    </div>{# front-page #}
+</div>{# dashboard #}
+
+{% endblock %}
+

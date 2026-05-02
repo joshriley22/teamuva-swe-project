@@ -1,0 +1,270 @@
+/* Source / AI Citation
+ * Description: Announcements page styling including post form, announcement cards, and officers-only badge
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-11.
+ *   Prompt Summary: "Style an admin CSS file that makes it look like the other pages."
+ * Notes: Colors and border radius adjusted to match existing project theme.
+ */
+
+/* admin.css — matches existing dashboard design language */
+
+:root {
+  --green-dark: #3a5244;
+  --green-mid: #4a6454;
+  --green-light: #e8ede9;
+  --text-dark: #1a1a1a;
+  --text-muted: #6b7280;
+  --border: #d1d5db;
+  --white: #ffffff;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  background-color: #f3f4f4;
+  color: var(--text-dark);
+  min-height: 100vh;
+}
+
+/* ── Navbar (matches existing pages) ── */
+.navbar {
+  background-color: var(--green-dark);
+  padding: 0 2rem;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0 0 12px 12px;
+}
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+
+.navbar-icon {
+  color: var(--white);
+  font-size: 1.5rem;
+  opacity: 0.85;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 1.75rem;
+  list-style: none;
+}
+
+.navbar-links a {
+  color: var(--white);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  opacity: 0.9;
+  transition: opacity 0.15s;
+}
+
+.navbar-links a:hover {
+  opacity: 1;
+}
+
+.navbar-logout {
+  color: var(--white);
+  text-decoration: none;
+  font-style: italic;
+  font-size: 0.95rem;
+  opacity: 0.85;
+  transition: opacity 0.15s;
+}
+
+.navbar-logout:hover {
+  opacity: 1;
+}
+
+/* ── Page Layout ── */
+.admin-container {
+  max-width: 960px;
+  margin: 2.5rem auto;
+  padding: 0 1.5rem;
+}
+
+/* ── Page Header ── */
+.admin-header {
+  margin-bottom: 2rem;
+}
+
+.admin-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 0.25rem;
+}
+
+.admin-breadcrumb {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.admin-breadcrumb a {
+  color: var(--green-dark);
+  text-decoration: none;
+}
+
+.admin-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+/* ── Model Table Card ── */
+.admin-card {
+  background: var(--white);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+
+.admin-card-header {
+  background-color: var(--green-dark);
+  color: var(--white);
+  padding: 0.9rem 1.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  display: grid;
+  grid-template-columns: 1fr 120px 200px;
+  gap: 1rem;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.12s;
+}
+
+.admin-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.admin-table tbody tr:hover {
+  background-color: var(--green-light);
+}
+
+.admin-table td {
+  padding: 1rem 1.5rem;
+  font-size: 0.95rem;
+  vertical-align: middle;
+}
+
+.model-name {
+  font-weight: 600;
+  color: var(--green-dark);
+}
+
+/* ── Action Buttons ── */
+.btn-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.btn-add,
+.btn-change,
+.btn-view {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn-add {
+  background-color: var(--green-dark);
+  color: var(--white);
+}
+
+.btn-add:hover {
+  background-color: var(--green-mid);
+  transform: translateY(-1px);
+}
+
+.btn-change {
+  background-color: var(--green-dark);
+  color: var(--white);
+}
+
+.btn-change:hover {
+  background-color: var(--green-mid);
+  transform: translateY(-1px);
+}
+
+.btn-view {
+  background-color: transparent;
+  color: var(--green-dark);
+  border: 1.5px solid var(--green-dark);
+}
+
+.btn-view:hover {
+  background-color: var(--green-light);
+  transform: translateY(-1px);
+}
+
+/* ── Empty State ── */
+.admin-empty {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--text-muted);
+}
+
+.admin-empty-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+  opacity: 0.35;
+}
+
+/* ── Messages / Alerts ── */
+.admin-alert {
+  padding: 0.85rem 1.25rem;
+  border-radius: 8px;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.admin-alert-success {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+.admin-alert-error {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+/* ── Section Divider ── */
+.admin-section-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin: 2rem 0 0.75rem;
+}

@@ -1,0 +1,128 @@
+//COLORS
+$muted-white-color: #d6d6d6;
+$text-color: #191818;
+$accent: #1e291e;
+$accent-muted: #657d6a;
+
+//FONT
+.montserrat-title {
+  font-family: "Montserrat", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: bold;
+  font-style: normal;
+}
+
+p, div, a, button {
+  font-family: "Montserrat", sans-serif;
+}
+
+//MIXINS
+.center-wrapper {
+  display: flex;
+  justify-content: center;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+//HEADER
+.header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: large;
+  color: $accent;
+}
+
+//NAVBAR
+.navbar {
+  background-color: $accent-muted;
+  color: $accent;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  font-family: "Montserrat", sans-serif;
+  border-radius: 20px;
+
+  &__button {
+    background: none;
+    border: none;
+    cursor: pointer;
+
+    display: block;
+    color: $accent;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 8px;
+    font-family: "Montserrat", sans-serif;
+    font-size: inherit;
+
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      background-color: $accent;
+      color: $muted-white-color;
+    }
+  }
+
+  &__form {
+    margin: 0;
+  }
+
+  &__menu {
+    list-style: none;
+    margin: 10px;
+    padding: 10px;
+    display: flex;
+    gap: 0.5rem;
+    width: 100%;
+    align-items: center;
+  }
+
+  &__item {
+    display: flex;
+  }
+
+  &__item--right {
+    margin-left: auto;
+  }
+
+  // Nesting for links
+  &__link {
+    display: block; // Make the whole link area clickable/padded
+    color: $accent;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    // Nesting for the hover effect
+    &:hover {
+      background-color: $accent;
+      color: $muted-white-color;
+    }
+  }
+
+  // Nesting for icon png/svg links
+    &__iconlink {
+    display: block; // Make the whole link area clickable/padded
+    color: $accent;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: transform 0.2s ease;
+
+    // Nesting for the hover effect
+    &:hover {
+      transform: scale(1.50);
+    }
+  }
+}

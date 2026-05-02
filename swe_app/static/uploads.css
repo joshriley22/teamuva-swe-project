@@ -1,0 +1,256 @@
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f3f3f3;
+    color: #191818;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.uploads {
+    margin: 1rem;
+}
+
+.header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: left;
+    flex-shrink: 0;
+}
+
+.header-title {
+    font-size: 24px;
+    color: #191818;
+    opacity: 0.8;
+}
+
+.back-link {
+            padding-right: 40px;
+            font-size: 13px;
+            color: #7d887f;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.15s;
+        }
+
+.back-link:hover { color: #191818; }
+
+.file-uploads {
+    margin: 2px;
+    min-height: 200px;
+    height: 100%;
+    padding: 2vh;
+    display: flex;
+    /*flex-direction: row;*/
+    overflow: hidden;
+    border-radius: 30px;
+    background-color: #dddddd;
+    font-family: "Montserrat", sans-serif;
+    width: 100%;
+}
+
+.file-list {
+    /*margin: 10px;*/
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin-bottom: 10px;
+    background-color: #dddddd;
+    padding: 1rem 1.5rem;
+}
+
+.file-list ul {
+    padding-right: 40px;
+}
+
+.file-list li {
+    list-style: none;
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 8px;
+    width: 100%;
+    min-width: 150px;
+    background-color: #cccccc;
+}
+
+
+#empty-entry {
+    font-size: 22px;
+    font-weight: 500;
+    color: #7d887f;
+    text-align: center;
+    background-color: #dddddd;
+}
+
+.file-list li p {
+    margin-left: auto;
+}
+
+.file-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.file-info {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.file-date {
+    color: #666;
+    font-size: 0.85rem;
+}
+
+/* Source / AI Citation
+ * Description: Pill-button styles for the files page (Annotate / Share / Delete / View) and a
+ *   dark version for the back-link header on the annotate page so it's readable on a light bg.
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+ */
+.files-page-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1e291e;
+    margin: 0 0 1rem;
+}
+
+.upload-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #f1f4f2;
+    border: 1px solid #c8d4cb;
+    border-radius: 10px;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+.upload-form input[type="file"],
+.upload-form #id_file {
+    display: none !important;
+}
+.file-picker-label {
+    cursor: pointer;
+    font-size: 13px;
+    padding: 6px 14px;
+}
+.file-picker-name {
+    font-size: 13px;
+    color: #506354;
+    min-width: 0;
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.upload-form .btn-pill {
+    font-size: 13px;
+    padding: 6px 16px;
+    margin: 0;
+}
+.file-list-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #506354;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 1.5rem 0 0.5rem;
+}
+.file-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+.inline-form { margin: 0; display: inline; }
+
+.btn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 16px;
+    border-radius: 9999px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    flex-shrink: 0;
+    width: auto;
+    box-sizing: border-box;
+}
+.btn-pill--primary { background: #1e291e; color: #fff; border-color: #1e291e; }
+.btn-pill--primary:hover { background: #fff; color: #1e291e; }
+.btn-pill--accent { background: #3a5a3a; color: #fff; border-color: #3a5a3a; }
+.btn-pill--accent:hover { background: #fff; color: #3a5a3a; }
+.btn-pill--danger { background: #c0392b; color: #fff; border-color: #c0392b; }
+.btn-pill--danger:hover { background: #fff; color: #c0392b; }
+.btn-pill--muted { background: #888; color: #fff; border-color: #888; }
+.btn-pill--muted:hover { background: #fff; color: #555; }
+.btn-pill--square { border-radius: 6px; }
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 14px;
+    border-radius: 9999px;
+    background: #1e291e;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    border: 2px solid #1e291e;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.back-link:hover { background: #fff; color: #1e291e; }
+
+.link-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    font-family: inherit;
+    padding: 0;
+    margin-top: 4px;
+    text-transform: lowercase;
+    transition: opacity 0.15s ease;
+}
+.link-btn:hover { text-decoration: underline; }
+.link-btn--ok { color: #2e7d4f; }
+.link-btn--danger { color: #c0392b; }
+
+.button_delete {
+    background: #1e291e;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 8px;
+    cursor: pointer;
+}
+.button_delete:hover {
+    background: #191818;
+}
+
+.file-header {
+    display:flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+
+@media (max-width: 768px) {
+    .uploads {
+        margin-left: 0.5rem;
+    }
+}
+

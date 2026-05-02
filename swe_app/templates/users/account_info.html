@@ -1,0 +1,55 @@
+{# Source / AI Citation #}
+{# Description: Profile-picture display reused the dashboard's .dashboard-profile-picture markup #}
+{# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="account_info">
+    <img src="{% static 'assets/settings.svg' %}">
+    <h2>Account</h2>
+
+    <div class="profile-picture-section">
+        <div class="dashboard-profile-picture">
+            {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" alt="Profile Picture">
+            {% else %}
+                <img src="{% static 'assets/account_circle.svg' %}" alt="Default Profile">
+            {% endif %}
+        </div>
+        <form method="POST" action="{% url 'update_profile_picture' %}" enctype="multipart/form-data" class="profile-picture-form">
+            {% csrf_token %}
+            <label for="profile_picture">Change Profile Picture:</label>
+            <input type="file" id="profile_picture" name="profile_picture" accept="image/*">
+            <button type="submit">Upload</button>
+        </form>
+    </div>
+
+    <form method="POST" action="{% url 'update_account' %}">
+        {% csrf_token %}
+        <label for="first_name">First Name: </label>
+        <input id="first_name" type="text" name="first_name" value="{{ user.first_name }}">
+        <label for="last_name">Last Name: </label>
+        <input id="last_name" type="text" name="last_name" value="{{ user.last_name }}">
+        <label for="email">Email: </label>
+        <input id="email" type="email" name="email" value="{{ user.email }}">
+        <label for="username">Username: </label>
+        <input id="username" type="text" name="username" value="{{ user.username }}">
+        <label for="available">Availability: </label>
+        <input id="available" type="text" name="available" value="{{ user.available }}">
+        <label for="major">Major: </label>
+        <input id="major" type="text" name="major" value="{{ user.major }}">
+        <label for="graduation_year">Graduation Year: </label>
+        <input id="graduation_year" type="number" min="1900" max="2100" name="graduation_year" value="{{ user.graduation_year|default_if_none:'' }}">
+        <label for="bio">Bio: </label>
+        <textarea id="bio" name="bio" rows="3">{{ user.bio }}</textarea>
+        <button type="submit">Save</button>
+    </form>
+    <p>Position: {{ position }}</p>
+    <p>Joined: {{ user.date_joined|date:"M j, Y" }}</p>
+
+    <a href="{% url 'delete_account' %}">Delete Account</a>
+</div>
+
+
+{% endblock %}

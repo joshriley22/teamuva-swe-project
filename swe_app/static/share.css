@@ -1,0 +1,68 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f3f3f3;
+    color: #191818;
+    margin: 0;
+}
+
+/* Source / AI Citation
+ * Description: Tightened share-page header — much smaller padding so the banner doesn't take up
+ *   half the viewport, smaller title font matching the rest of the app's section headers.
+ * AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+ */
+.header {
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.header-title {
+    font-size: 14px;
+    color: #1e291e;
+}
+
+.back-link {
+    font-size: 13px;
+    color: #7d887f;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    color: #191818;
+}
+
+form {
+    display: block;
+}
+
+input[type="text"] {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    background: white;
+    color: black;
+    min-height: 36px;
+}
+
+input[type="checkbox"] {
+    width: auto;
+    min-height: unset;
+    flex: unset;
+}
+
+button[type="submit"] {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+}

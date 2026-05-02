@@ -1,0 +1,42 @@
+{# Source / AI Citation #}
+{# Description: Single-message partial extracted so it can be rendered both inline and inside a hidden-run <details> collapsible. #}
+{# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+<div class="message {% if msg.is_task %}task{% elif msg.sender == user %}sent{% else %}received{% endif %}{% if hidden_msg %} hidden-msg{% endif %}" id="msg-{{ msg.id }}">
+    {% if msg.parent %}
+    <div class="reply-reference" onclick="document.getElementById('msg-{{ msg.parent.id }}').scrollIntoView({behavior: 'smooth'})">
+        <small>↳ {{ msg.parent.sender.username }}: {{ msg.parent.content|truncatechars:40 }}</small>
+    </div>
+    {% endif %}
+
+    <strong>{{ msg.sender.username }}</strong>
+    <p>{{ msg.content }}</p>
+    {% if msg.is_industry_news or msg.is_announcement or msg.is_logistics %}
+    <div class="message-tags">
+        {% if msg.is_industry_news %}<span class="message-tag">Industry News</span>{% endif %}
+        {% if msg.is_announcement %}<span class="message-tag">Announcement</span>{% endif %}
+        {% if msg.is_logistics %}<span class="message-tag">Logistics</span>{% endif %}
+    </div>
+    {% endif %}
+    {% if msg.is_task and msg.task.start_time %}
+    <div class="invites">
+        <form method="POST" action="{% url 'accept_invite' msg.id %}">
+            {% csrf_token %}
+            <button type="submit">Accept invite</button>
+        </form>
+        <span>Accepted by:</span>
+        {% for u in msg.task.accepted_by.all %}
+            <span>{{ u.username }}{% if not forloop.last %},{% endif %}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="message-footer">
+        <small>{{ msg.timestamp|date:"H:i" }}</small>
+        <button type="button" class="reply-btn" onclick="activateReply({{ msg.id }}, '{{ msg.sender.username }}', '{{ msg.content|escapejs }}')">
+            reply
+        </button>
+        <form method="POST" action="{% url 'pin_message' msg.id %}">
+            {% csrf_token %}
+            <button class="pin-btn" type="submit">{% if msg.is_pinned %}unpin{% else %}pin{% endif %}</button>
+        </form>
+    </div>
+</div>

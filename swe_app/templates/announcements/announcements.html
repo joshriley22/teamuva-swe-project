@@ -1,0 +1,84 @@
+{# Source / AI Citation #}
+{# Description: Announcements page template with post form and announcement cards #}
+{# AI Use: Generated with Claude (Anthropic) on 2026-04-05. #}
+{#   Prompt Summary: "Implement a full announcements page where officers can post announcements visible based on access level." #}
+{# Notes: Access control logic (restricted_to_officers) written. #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/announcements.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="announcements-page">
+
+    <h1>Announcements</h1>
+
+    {% if user.status == 'officer' %}
+    <div class="post-form">
+        <h2>Post an Announcement</h2>
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.content }}
+            <div class="form-footer">
+                <label>
+                    {{ form.restricted_to_officers }}
+                    Officers only
+                </label>
+                <button type="submit" class="submit-btn">Post</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="search-bar">
+        <input type="text" id="announcement-search" class = "search-input" placeholder="Search announcements..." autocomplete="off">
+    </div>
+    {% for announcement in announcements %}
+    <div class="announcement-card" data-search-text="{{ announcement.content|lower }} {{ announcement.created_by.username|lower }}">
+        <div class="announcement-meta">
+            {% if announcement.pinned %}
+            <span class = "pin-indicator"> 📌 Pinned </span>
+            {% endif %}
+            <span>{{ announcement.created_by.username }}</span>
+            <span>{{ announcement.created_at|date:"M j, Y · H:i" }}</span>
+            {% if announcement.restricted_to_officers %}
+            <span class="badge-officers">Officers only</span>
+            {% endif %}
+            {% if user.status == 'officer' %}
+            <form method="POST" action="{% url 'announcement_pin' announcement.pk %}" class="pin-form">
+                {% csrf_token %}
+                <button type="submit" class="pin-btn">
+                    {% if announcement.pinned %}Unpin{% else %}Pin{% endif %}
+                </button>
+            </form>
+            {% endif %}
+        </div>
+        <div class="announcement-content">{{ announcement.content }}</div>
+    </div>
+    {% empty %}
+    <div class="empty-state">No announcements yet.</div>
+    {% endfor %}
+    <div class="empty-state" id="no-results" style="display: none;">No announcements match your search.</div>
+
+</div>
+<script>
+    const searchInput = document.getElementById('announcement-search');
+    const cards = document.querySelectorAll('.announcement-card');
+    const noResults = document.getElementById('no-results');
+
+    searchInput.addEventListener('input',function () {
+       const query = this.value.trim().toLowerCase();
+       let visibleCount = 0;
+       cards.forEach(function (card) {
+           const text = card.dataset.searchText || '';
+           const matches = !query || text.includes(query);
+           card.style.display = matches ? '' : 'none';
+           if (matches) visibleCount++;
+       });
+
+    noResults.style.display = visibleCount === 0 && query ? '' : 'none';
+    });
+</script>
+{% endblock %}

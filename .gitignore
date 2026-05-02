@@ -1,0 +1,13 @@
+.venv/
+.idea/*
+.DS_Store
+
+.local_env
+# ^^ local env variables (in production environment variables are set directly)
+# generally it's a bad practice to push credentials
+
+node_modules/
+*.map
+
+__pycache__/
+*.pyc

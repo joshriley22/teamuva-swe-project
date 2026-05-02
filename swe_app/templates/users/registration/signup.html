@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+{# AI Use: Generated with Claude (Anthropic) on 2026-04-28. #}
+{% block app_layout %}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block content %}
+<div class="header header--compact">
+    <a href="{% url 'home' %}" class="header__home-link">
+        <header class="montserrat-title">TeamUVA</header>
+    </a>
+</div>
+
+<div id="register">
+    <h1 class="center-wrapper">Sign Up</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="center-wrapper">
+            <button class="loginsignup-btn" type="submit">
+                Sign Up
+            </button>
+        </div>
+    </form>
+    <p class="center-wrapper">
+        More sign up options:
+    </p>
+    <div class="center-wrapper">
+        <a class="google-signin-btn" href="{% url 'users_google_auth' %}">
+            <img src="{% static 'assets/google_icon.png' %}" alt="Google Logo" class="google-signin-btn-icon">
+            <span>Sign up with Google</span>
+        </a>
+    </div>
+    <p class="center-wrapper">
+        Already have an account?
+        <div class="center-wrapper">
+            <a class="alt-loginsignup-btn" href="{% url 'users_login' %}">
+                Login
+            </a>
+        </div>
+    </p>
+</div>
+
+<script>
+// Source / AI Citation
+// Description: Signup form client-side validation — checks required fields
+//   and email format on submit, and renders a live ✓/✗ password-requirements
+//   checklist beneath the confirmation field that updates as the user types.
+// AI Use: Generated with Claude (Anthropic) on 2026-04-28.
+(function () {
+  const form = document.querySelector('#register form');
+  if (!form) return;
+
+  const pw1 = form.querySelector('#id_password1');
+  const pw2 = form.querySelector('#id_password2');
+
+  let rulesEl = null;
+  if (pw2) {
+    const wrapper = pw2.closest('p') || pw2.parentElement;
+    rulesEl = document.createElement('ul');
+    rulesEl.id = 'pw-rules';
+    rulesEl.innerHTML = `
+      <li data-rule="length"><span class="pw-mark">&#10007;</span> At least 8 characters</li>
+      <li data-rule="letter"><span class="pw-mark">&#10007;</span> Contains a letter</li>
+      <li data-rule="notnum"><span class="pw-mark">&#10007;</span> Not entirely numeric</li>
+      <li data-rule="match"><span class="pw-mark">&#10007;</span> Passwords match</li>
+    `;
+    wrapper.parentNode.insertBefore(rulesEl, wrapper.nextSibling);
+  }
+
+  function setMark(li, ok) {
+    const m = li.querySelector('.pw-mark');
+    m.textContent = ok ? '✓' : '✗';
+    m.classList.toggle('pw-ok', ok);
+    m.classList.toggle('pw-bad', !ok);
+  }
+
+  function evaluatePwRules() {
+    const v1 = pw1 ? pw1.value : '';
+    const v2 = pw2 ? pw2.value : '';
+    const r = {
+      length: v1.length >= 8,
+      letter: /[A-Za-z]/.test(v1),
+      notnum: v1.length > 0 && !/^\d+$/.test(v1),
+      match: v1.length > 0 && v1 === v2,
+    };
+    if (rulesEl) {
+      rulesEl.querySelectorAll('li').forEach(li => setMark(li, !!r[li.dataset.rule]));
+    }
+    return r;
+  }
+
+  if (pw1) pw1.addEventListener('input', evaluatePwRules);
+  if (pw2) pw2.addEventListener('input', evaluatePwRules);
+  evaluatePwRules();
+
+  form.addEventListener('submit', function (e) {
+    form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+    let firstInvalid = null;
+
+    form.querySelectorAll('input[required], select[required], textarea[required]').forEach(field => {
+      if (!String(field.value).trim()) {
+        field.classList.add('invalid');
+        if (!firstInvalid) firstInvalid = field;
+      }
+    });
+
+    const email = form.querySelector('#id_email');
+    if (email && email.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+      email.classList.add('invalid');
+      if (!firstInvalid) firstInvalid = email;
+    }
+
+    const r = evaluatePwRules();
+    if (pw1 && pw2 && (!r.length || !r.letter || !r.notnum || !r.match)) {
+      pw1.classList.add('invalid');
+      pw2.classList.add('invalid');
+      if (!firstInvalid) firstInvalid = pw1;
+    }
+
+    if (firstInvalid) {
+      e.preventDefault();
+      firstInvalid.focus();
+    }
+  });
+})();
+</script>
+
+{% endblock %}
+
+<!--<!DOCTYPE html>-->
+<!--<html lang="en">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <title>Sign Up</title>-->
+<!--</head>-->
+<!--<body>-->
+<!--    <h2>Sign Up</h2>-->
+<!--    <form method="post">-->
+<!--        {% csrf_token %}-->
+<!--        {{ form.as_p }}-->
+<!--        <button type="submit">Sign Up</button>-->
+<!--    </form>-->
+<!--    <p>Or sign up with:</p>-->
+<!--    <a href="{% url 'users_google_auth' %}">Sign up with Google</a>-->
+<!--    <p>Already have an account? <a href="{% url 'users_login' %}">Login</a></p>-->
+<!--</body>-->
+<!--</html>-->

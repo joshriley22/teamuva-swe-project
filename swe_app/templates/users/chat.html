@@ -1,0 +1,489 @@
+{# Source / AI Citation #}
+{# Description: Chat page — message bubbles, polling, mark-as popover, files modal (multi-select), #}
+{#   filter banner with hidden-run collapsibles, Enter-to-send, layout overrides for the iframe. #}
+{# AI Use: Multiple AI-assisted edits with Claude (Anthropic) across 2026-04-18 → 2026-04-27. #}
+{# Notes: Inline citations remain on individual blocks for narrower context; this is an umbrella note. #}
+{% extends 'base.html' %}
+{% load static %}
+
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/chat.css' %}">
+    {# Source / AI Citation #}
+    {# Description: Layout overrides so the chat fills its iframe and the typing box stays pinned at the bottom #}
+    {# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+    <style>
+    html, body { height: 100%; margin: 0; }
+    .app-layout {
+        grid-template-columns: 1fr;
+        min-height: 0;
+        height: 100vh;
+    }
+    .content {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        height: 100%;
+        overflow: hidden;
+    }
+    </style>
+{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<div class="chat-container">
+    <h2>
+        Chat with
+        {% for cu in other_users %}
+            {{ cu.user.username }}{% if not forloop.last %}, {% endif %}
+        {% empty %}
+            No other participants
+        {% endfor %}
+    </h2>
+
+    {% if pinned_messages %}
+    <div class="pinned-banner">
+        <h4>Pinned</h4>
+        {% for msg in pinned_messages %}
+        <div class="pinned-entry">
+            <span class="pinned-text" onclick="document.getElementById('msg-{{ msg.id }}').scrollIntoView({behavior: 'smooth', block: 'center'})">
+                <strong>{{ msg.sender.username }}:</strong> {{ msg.content }}
+            </span>
+            <form method="POST" action="{% url 'pin_message' msg.id %}">
+                {% csrf_token %}
+                <button class="unpin-btn" type="submit">unpin</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if any_filter %}
+    <div class="active-filters">
+        <span>
+            Filtering by:
+            {% if filters.is_industry_news %}<span class="message-tag">Industry News</span>{% endif %}
+            {% if filters.is_announcement %}<span class="message-tag">Announcement</span>{% endif %}
+            {% if filters.is_logistics %}<span class="message-tag">Logistics</span>{% endif %}
+        </span>
+        <a href="{% url 'inbox' %}?chat_id={{ chat.id }}" target="_top" class="clear-filters">Clear filters</a>
+    </div>
+    {% endif %}
+
+    <div class="messages" id="chatMessages">
+        {% for block in message_blocks %}
+            {% if block.type == 'message' %}
+                {% include "users/_chat_message.html" with msg=block.message hidden_msg=False %}
+            {% else %}
+                <details class="hidden-run">
+                    <summary>{{ block.messages|length }} message{{ block.messages|length|pluralize }} hidden between</summary>
+                    {% for msg in block.messages %}
+                        {% include "users/_chat_message.html" with msg=msg hidden_msg=True %}
+                    {% endfor %}
+                </details>
+            {% endif %}
+        {% empty %}
+            <div class="chat-empty" id="chatEmpty">
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <p class="chat-empty-title">{% if any_filter %}No matching messages{% else %}No messages yet{% endif %}</p>
+                <small>{% if any_filter %}Clear the filter to see the rest of the conversation.{% else %}Be the first to say something — start the conversation below.{% endif %}</small>
+            </div>
+        {% endfor %}
+    </div>
+
+    <form method="POST" class="message-form">
+        {% csrf_token %}
+        <input type="hidden" name="parent_id" id="parent_id_input" value="">
+
+        <div id="reply-preview" class="reply-preview-box">
+            <div class="reply-info">
+                <small>Replying to <strong id="reply-to-user"></strong></small>
+                <p id="reply-to-content"></p>
+            </div>
+            <button type="button" onclick="cancelReply()" class="cancel-reply-btn">✕</button>
+        </div>
+
+        <textarea name="content" id="message-content" placeholder="Type a message..." required rows="1"></textarea>
+
+        {# Source / AI Citation #}
+        {# Description: File attachment modal — opens a dialog listing the user's uploaded files; #}
+        {#   selecting one inserts a link into the textarea instead of redirecting away from the chat. #}
+        {# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+        <button type="button" class="attach-link" id="files-btn" onclick="openFilesModal()">Files</button>
+        <div class="files-modal-overlay" id="files-modal" onclick="if(event.target === this) closeFilesModal()">
+            <div class="files-modal">
+                <div class="files-modal-header">
+                    <span>Attach files</span>
+                    <button type="button" class="files-modal-close" onclick="closeFilesModal()">×</button>
+                </div>
+                <div class="files-modal-list">
+                    {% for f in user_files %}
+                    <label class="files-modal-option">
+                        <input type="checkbox"
+                               class="files-modal-check"
+                               data-name="{{ f.name|escapejs }}"
+                               data-url="{{ request.scheme }}://{{ request.get_host }}{% url 'annotate_file' f.id %}">
+                        <span>{{ f.name }}</span>
+                    </label>
+                    {% empty %}
+                    <div class="files-modal-empty">You haven't uploaded any files yet.</div>
+                    {% endfor %}
+                </div>
+                <div class="files-modal-footer">
+                    <button type="button" class="btn-pill btn-pill--muted" onclick="closeFilesModal()">Cancel</button>
+                    <button type="button" class="btn-pill btn-pill--primary" onclick="attachSelectedFiles()">Attach selected</button>
+                </div>
+            </div>
+        </div>
+        {% if user.status == 'officer' %}
+        {# Source / AI Citation #}
+        {# Description: Task-time popover — restructured the start/end time inputs + submit-task button #}
+        {#   into a polished popover anchored to the "Set task time" trigger, mirroring the mark-as popover. #}
+        {# AI Use: Generated with Claude (Anthropic) on 2026-04-28. #}
+        <div class="task-time-wrapper">
+            <button type="button" id="send-task" onclick="toggleTaskTime(event)">Set task time</button>
+            <div class="task-time-popover" id="time-form">
+                <div class="task-time-title">Schedule as a task</div>
+                <label class="task-time-field">
+                    <span>Start</span>
+                    <input type="datetime-local" name="start_time">
+                </label>
+                <label class="task-time-field">
+                    <span>End</span>
+                    <input type="datetime-local" name="end_time">
+                </label>
+                <button type="submit" class="task-time-submit" id="submit-times" name="submit-times">Send as task</button>
+            </div>
+        </div>
+        {% endif %}
+        <div class="mark-as-wrapper">
+            <button type="button" id="mark-as-btn" onclick="toggleMarkAs(event)">Mark as <span id="mark-as-summary"></span></button>
+            <div class="mark-as-popover" id="mark-as-popover">
+                <div class="mark-as-title">Tag this message</div>
+                <label>
+                    <input type="checkbox" id="is_industry_news" name="is_industry_news" onchange="updateMarkAsSummary()">
+                    Industry News
+                </label>
+                <label>
+                    <input type="checkbox" id="is_announcement" name="is_announcement" onchange="updateMarkAsSummary()">
+                    Announcement
+                </label>
+                <label>
+                    <input type="checkbox" id="is_logistics" name="is_logistics" onchange="updateMarkAsSummary()">
+                    Logistics
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" name="send-message">Send</button>
+
+    </form>
+</div>
+
+<!--    im going to add an add attributes button to click attributes -->
+
+<script>
+    const messagesDiv = document.getElementById('chatMessages');
+    function scrollMessagesToBottom() {
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+    // Initial scroll-to-bottom (deferred so layout has finished after iframe sizing).
+    requestAnimationFrame(scrollMessagesToBottom);
+    setTimeout(scrollMessagesToBottom, 50);
+
+    // Source / AI Citation
+    // Description: Task-time popover toggle + outside-click dismiss.
+    // AI Use: Generated with Claude (Anthropic) on 2026-04-28.
+    function toggleTaskTime(e) {
+        e.stopPropagation();
+        document.getElementById('time-form').classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+        const pop = document.getElementById('time-form');
+        const btn = document.getElementById('send-task');
+        if (pop && !pop.contains(e.target) && e.target !== btn) {
+            pop.classList.remove('open');
+        }
+    });
+
+    // Source / AI Citation
+    // Description: Files modal helpers + URL linkification for the chat
+    // AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+    function openFilesModal() { document.getElementById('files-modal').classList.add('open'); }
+    function closeFilesModal() { document.getElementById('files-modal').classList.remove('open'); }
+    function insertFileLink(name, url) {
+        const ta = document.getElementById('message-content');
+        const sep = ta.value && !ta.value.endsWith(' ') ? ' ' : '';
+        ta.value = ta.value + sep + `[${name}](${url})`;
+        closeFilesModal();
+        ta.focus();
+    }
+    // Source / AI Citation
+    // Description: Multi-select attach — collects all checked file checkboxes in the modal,
+    //   appends a [name](url) chip for each into the message textarea, then resets and closes.
+    // AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+    function attachSelectedFiles() {
+        const checks = document.querySelectorAll('.files-modal-check:checked');
+        if (!checks.length) { closeFilesModal(); return; }
+        const ta = document.getElementById('message-content');
+        const parts = Array.from(checks).map(c => `[${c.dataset.name}](${c.dataset.url})`);
+        const sep = ta.value && !ta.value.endsWith(' ') ? ' ' : '';
+        ta.value = ta.value + sep + parts.join(' ');
+        checks.forEach(c => { c.checked = false; });
+        closeFilesModal();
+        ta.focus();
+    }
+    function linkifyText(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        let html = div.innerHTML;
+
+        // Step 1: stash markdown-style file links as placeholders so the URL pass doesn't touch them.
+        const fileLinks = [];
+        html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, function(match, name, url) {
+            if (!/^https?:\/\//.test(url)) return match;
+            fileLinks.push(`<a href="${url}" target="_blank" rel="noopener" class="file-chip">📎 ${name}</a>`);
+            return ` FILE${fileLinks.length - 1} `;
+        });
+
+        // Step 2: linkify remaining plain URLs.
+        html = html.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+
+        // Step 3: restore file-link chips.
+        html = html.replace(/ FILE(\d+) /g, function(_, i) { return fileLinks[parseInt(i, 10)]; });
+
+        return html;
+    }
+
+    // Existing static-rendered messages: linkify their content paragraphs.
+    document.querySelectorAll('.messages .message > p').forEach(p => {
+        p.innerHTML = linkifyText(p.textContent);
+    });
+
+    // Source / AI Citation
+    // Description: Mark-as popover for tagging a message as Industry News / Announcement / Logistics
+    // AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+    function toggleMarkAs(e) {
+        e.stopPropagation();
+        document.getElementById('mark-as-popover').classList.toggle('open');
+    }
+    function updateMarkAsSummary() {
+        const tags = [];
+        if (document.getElementById('is_industry_news').checked) tags.push('Industry News');
+        if (document.getElementById('is_announcement').checked) tags.push('Announcement');
+        if (document.getElementById('is_logistics').checked) tags.push('Logistics');
+        const el = document.getElementById('mark-as-summary');
+        el.textContent = tags.length ? '· ' + tags.join(', ') : '';
+    }
+    document.addEventListener('click', function(e) {
+        const popover = document.getElementById('mark-as-popover');
+        const btn = document.getElementById('mark-as-btn');
+        if (popover && !popover.contains(e.target) && e.target !== btn) {
+            popover.classList.remove('open');
+        }
+    });
+    function activateReply(messageId, username, content) {
+        document.getElementById('parent_id_input').value = messageId;
+        document.getElementById('reply-to-user').innerText = username;
+        document.getElementById('reply-to-content').innerText = content;
+        document.getElementById('reply-preview').style.display = 'flex';
+        document.getElementsByName('content')[0].focus();
+    }
+    function cancelReply() {
+        document.getElementById('parent_id_input').value = '';
+        document.getElementById('reply-preview').style.display = 'none';
+    }
+
+    // --- polling ---
+    // Source / AI Citation
+    // Description: Real-time message polling — fetches new messages every 500ms and appends
+    //   them to the DOM without a page reload. Also intercepts the send form to use fetch().
+    // AI Use: Generated with Claude Sonnet 4.6 on 2026-04-18.
+    //   Prompt: "For messages can you make it poll every 500ms for new messages to display?"
+    // Notes: buildMessageEl() uses DOM methods (not innerHTML) to avoid XSS. Auto-scroll only
+    //   triggers when the user is already near the bottom. e.submitter captures which button
+    //   was clicked so the view can distinguish a task submit from a normal message send.
+    const currentUser = '{{ user.username|escapejs }}';
+    const pollUrl = '{% url "messages_json" chat.id %}';
+    const pinUrlTemplate = '{% url "pin_message" 0 %}';
+    const acceptUrlTemplate = '{% url "accept_invite" 0 %}';
+    const csrfToken = () => document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    function getPinUrl(id) { return pinUrlTemplate.replace('/0/', '/' + id + '/'); }
+    function getAcceptUrl(id) { return acceptUrlTemplate.replace('/0/', '/' + id + '/'); }
+
+    let lastId = 0;
+    document.querySelectorAll('#chatMessages .message[id]').forEach(el => {
+        const id = parseInt(el.id.replace('msg-', ''));
+        if (!isNaN(id)) lastId = Math.max(lastId, id);
+    });
+
+    function buildMessageEl(msg) {
+        const div = document.createElement('div');
+        div.id = 'msg-' + msg.id;
+        let cls = 'message ';
+        if (msg.is_task) cls += 'task';
+        else if (msg.sender === currentUser) cls += 'sent';
+        else cls += 'received';
+        div.className = cls;
+
+        if (msg.parent) {
+            const ref = document.createElement('div');
+            ref.className = 'reply-reference';
+            ref.onclick = () => {
+                const target = document.getElementById('msg-' + msg.parent.id);
+                if (target) target.scrollIntoView({ behavior: 'smooth' });
+            };
+            const small = document.createElement('small');
+            small.textContent = '↳ ' + msg.parent.sender + ': ' + msg.parent.content;
+            ref.appendChild(small);
+            div.appendChild(ref);
+        }
+
+        const strong = document.createElement('strong');
+        strong.textContent = msg.sender;
+        div.appendChild(strong);
+        const p = document.createElement('p');
+        p.innerHTML = linkifyText(msg.content);
+        div.appendChild(p);
+
+        const tagLabels = [];
+        if (msg.is_industry_news) tagLabels.push('Industry News');
+        if (msg.is_announcement) tagLabels.push('Announcement');
+        if (msg.is_logistics) tagLabels.push('Logistics');
+        if (tagLabels.length) {
+            const tagsDiv = document.createElement('div');
+            tagsDiv.className = 'message-tags';
+            tagLabels.forEach(t => {
+                const span = document.createElement('span');
+                span.className = 'message-tag';
+                span.textContent = t;
+                tagsDiv.appendChild(span);
+            });
+            div.appendChild(tagsDiv);
+        }
+
+        if (msg.is_task && msg.task && msg.task.start_time) {
+            const invites = document.createElement('div');
+            invites.className = 'invites';
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = getAcceptUrl(msg.id);
+            const csrf = document.createElement('input');
+            csrf.type = 'hidden';
+            csrf.name = 'csrfmiddlewaretoken';
+            csrf.value = csrfToken();
+            form.appendChild(csrf);
+            const btn = document.createElement('button');
+            btn.type = 'submit';
+            btn.textContent = 'Accept invite';
+            form.appendChild(btn);
+            invites.appendChild(form);
+            const acceptedLabel = document.createElement('span');
+            acceptedLabel.textContent = 'Accepted by:';
+            invites.appendChild(acceptedLabel);
+            (msg.task.accepted_by || []).forEach((u, i, arr) => {
+                const s = document.createElement('span');
+                s.textContent = i < arr.length - 1 ? u + ',' : u;
+                invites.appendChild(s);
+            });
+            div.appendChild(invites);
+        }
+
+        const footer = document.createElement('div');
+        footer.className = 'message-footer';
+        const time = document.createElement('small');
+        time.textContent = msg.timestamp;
+        footer.appendChild(time);
+        const replyBtn = document.createElement('button');
+        replyBtn.type = 'button';
+        replyBtn.className = 'reply-btn';
+        replyBtn.textContent = 'reply';
+        replyBtn.onclick = () => activateReply(msg.id, msg.sender, msg.content);
+        footer.appendChild(replyBtn);
+        const pinForm = document.createElement('form');
+        pinForm.method = 'POST';
+        pinForm.action = getPinUrl(msg.id);
+        const pinCsrf = document.createElement('input');
+        pinCsrf.type = 'hidden';
+        pinCsrf.name = 'csrfmiddlewaretoken';
+        pinCsrf.value = csrfToken();
+        pinForm.appendChild(pinCsrf);
+        const pinBtn = document.createElement('button');
+        pinBtn.className = 'pin-btn';
+        pinBtn.type = 'submit';
+        pinBtn.textContent = msg.is_pinned ? 'unpin' : 'pin';
+        pinForm.appendChild(pinBtn);
+        footer.appendChild(pinForm);
+        div.appendChild(footer);
+
+        return div;
+    }
+
+    async function pollMessages() {
+        try {
+            const params = new URLSearchParams(window.location.search);
+            params.set('last_id', lastId);
+            const resp = await fetch(pollUrl + '?' + params.toString());
+            if (!resp.ok) return;
+            const data = await resp.json();
+            if (!data.messages || data.messages.length === 0) return;
+            const container = document.getElementById('chatMessages');
+            const atBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 50;
+            const empty = document.getElementById('chatEmpty');
+            if (empty) empty.remove();
+            data.messages.forEach(msg => {
+                // Dedupe: a background poll and the post-submit manual poll can race
+                // with the same last_id and both fetch the same new message. Skip
+                // anything we've already rendered to avoid double bubbles.
+                if (document.getElementById('msg-' + msg.id)) return;
+                container.appendChild(buildMessageEl(msg));
+                lastId = Math.max(lastId, msg.id);
+            });
+            if (atBottom) container.scrollTop = container.scrollHeight;
+        } catch (_) {}
+    }
+
+    let pollInterval = setInterval(pollMessages, 500);
+
+    // Source / AI Citation
+    // Description: Enter-to-send override on the chat content input
+    // AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+    //   Prompt: "On the officer view the message form has multiple submit buttons; pressing Enter
+    //     was triggering the first one (the task Submit) instead of sending a normal message.
+    //     Add a keydown handler so Enter routes to the send-message button explicitly."
+    // Notes: Shift+Enter still goes through the default behavior so future multi-line inputs work.
+    document.querySelector('textarea[name="content"]').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.querySelector('button[name="send-message"]').click();
+        }
+    });
+
+    // intercept form submit to avoid full page reload
+    document.querySelector('.message-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        if (e.submitter && e.submitter.name) {
+            formData.append(e.submitter.name, '1');
+        }
+        await fetch(window.location.pathname, {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        this.querySelector('textarea[name="content"]').value = '';
+        cancelReply();
+        const tf = document.getElementById('time-form');
+        if (tf) tf.classList.remove('open');
+
+        clearInterval(pollInterval);
+        await pollMessages();
+        scrollMessagesToBottom();
+        pollInterval = setInterval(pollMessages, 500);
+    });
+</script>
+{% endblock %}

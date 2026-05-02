@@ -1,0 +1,29 @@
+{# Source / AI Citation #}
+{# Description: First-time CIO selection page — shown to Google-OAuth users (and any user with cio=None) so they can pick which CIO to join before their request goes to officers for approval #}
+{# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+{#   Prompt: "Make a page where a newly-signed-up user picks a CIO from a dropdown; on submit, set their cio and send them to the pending-approval page." #}
+{# Notes: Overrides navbar/app_layout so a gated user only sees this form. #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block navbar %}{% endblock %}
+{% block app_layout %}<div style="display:block;">{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 4rem auto; padding: 2rem;">
+    <h1 style="font-family: 'Montserrat', sans-serif; margin-bottom: 0.5rem;">Pick your CIO</h1>
+    <p style="color:#506354; margin-bottom: 1.5rem;">
+        Welcome, {{ user.first_name|default:user.username }}. Choose the CIO you'd like to join — your request will be sent to that CIO's officers for approval.
+    </p>
+    <form method="post" style="display:flex; flex-direction:column; gap:1rem;">
+        {% csrf_token %}
+        <select name="cio_id" required class="cio-select" style="width:100%;">
+            <option value="" disabled selected>Select a CIO...</option>
+            {% for cio in cios %}
+            <option value="{{ cio.id }}">{{ cio.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="msg-btn">Submit request</button>
+    </form>
+</div>
+{% endblock %}

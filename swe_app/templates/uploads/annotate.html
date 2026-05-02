@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load static %}
+
+{# Source / AI Citation #}
+{# Description: Annotate page layout — make the file viewer + annotations panel fill the viewport #}
+{# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'uploads.css' %}">
+<style>
+    html, body { height: 100%; margin: 0; }
+    .app-layout { min-height: 0; height: 100vh; }
+    .content { display: flex; flex-direction: column; min-height: 0; height: 100%; padding: 1.25rem 1.5rem; box-sizing: border-box; gap: 1rem; overflow: hidden; }
+    .annotate-body { display: flex; gap: 1.5rem; flex: 1; min-height: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0; flex-shrink: 0;">
+    <div class="page-header-left" style="display: flex; align-items: center; gap: 0.5rem;">
+        <a href="{% url 'uploads' %}" class="back-link">← Files</a>
+        <span class="page-title">{{ file.name }}</span>
+    </div>
+
+    <div class="page-header-right">
+        <a href="{{ file.file.url }}" target="_blank" class="back-link">Open ↗</a>
+    </div>
+</div>
+
+<div class="annotate-body">
+
+    <div style="flex: 1; overflow: hidden;">
+        {% with name=file.file.name|lower %}
+            {% if name|slice:"-4:" == ".pdf" %}
+                <iframe src="{{ file.file.url }}" style="width: 100%; height: 100%; border: none;"></iframe>
+
+            {% elif name|slice:"-4:" == ".png" or name|slice:"-4:" == ".jpg" or name|slice:"-5:" == ".jpeg" or name|slice:"-4:" == ".gif" or name|slice:"-5:" == ".webp" %}
+                <div style="width: 100%; height: 100%; display: flex; align-items: flex-start; justify-content: center; padding: 1.5rem; overflow-y: auto;">
+                    <img src="{{ file.file.url }}" style="max-width: 100%; border-radius: 6px;">
+                </div>
+
+            {% elif name|slice:"-5:" == ".docx" or name|slice:"-4:" == ".doc" %}
+                <iframe src="https://docs.google.com/gview?url={{ request.scheme }}://{{ request.get_host }}{{ file.file.url }}&embedded=true" style="width: 100%; height: 100%; border: none;"></iframe>
+
+            {% elif name|slice:"-5:" == ".xlsx" or name|slice:"-4:" == ".xls" or name|slice:"-4:" == ".csv" %}
+                <iframe src="https://docs.google.com/gview?url={{ request.scheme }}://{{ request.get_host }}{{ file.file.url }}&embedded=true" style="width: 100%; height: 100%; border: none;"></iframe>
+
+            {% elif name|slice:"-4:" == ".txt" or name|slice:"-3:" == ".md" %}
+                <iframe src="{{ file.file.url }}" style="width: 100%; height: 100%; border: none; font-family: monospace;"></iframe>
+
+            {% else %}
+                <div style="width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: gray; gap: 0.75rem;">
+                    <span style="font-size: 48px;">📄</span>
+                    <p style="font-size: 14px;">No preview available for this file type.</p>
+                    <a href="{{ file.file.url }}" target="_blank" style="padding: 8px 16px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; text-decoration: none; color: #333;">
+                        Download file ↗
+                    </a>
+                </div>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div style="width: 340px; border: 1px solid #ddd; border-radius: 8px; display: flex; flex-direction: column;">
+
+        <div style="padding: 1rem; border-bottom: 1px solid #ddd; font-weight: 500;">
+            Annotations ({{ annotations.count }})
+        </div>
+
+        <div style="flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+            {% for ann in annotations %}
+                <div style="border: 1px solid #ddd; border-radius: 6px; padding: 0.75rem; {% if ann.resolved %}opacity: 0.5;{% endif %}">
+                    <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+                        <strong>{{ ann.author.username }}</strong>
+                        <span style="color: gray;">{{ ann.created_at|timesince }} ago</span>
+                    </div>
+                    {% if ann.position_ref %}
+                        <span style="font-size: 11px; background: #FEF3C7; color: #92400E; padding: 2px 6px; border-radius: 4px;">
+                            {{ ann.position_ref }}
+                        </span>
+                    {% endif %}
+                    <p style="font-size: 13px; margin-top: 6px;">{{ ann.content }}</p>
+
+                    {% for reply in ann.replies.all %}
+                        <div style="margin-left: 12px; padding-left: 10px; border-left: 2px solid #ddd; margin-top: 8px; font-size: 12px;">
+                            <strong>{{ reply.author.username }}</strong>
+                            <p>{{ reply.content }}</p>
+                        </div>
+                    {% endfor %}
+
+                    {% if can_annotate %}
+                        <form method="post" style="margin-top: 8px;">
+                            {% csrf_token %}
+                            <input type="hidden" name="parent_id" value="{{ ann.id }}">
+                            <input name="content" placeholder="Reply..." style="width:100%; font-size:12px; padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box;">
+                            <button type="submit" class="btn-pill btn-pill--primary btn-pill--square" style="margin-top: 6px; font-size: 12px; padding: 5px 14px;">Reply</button>
+                        </form>
+                        {% if not ann.resolved %}
+                            <form method="post" style="margin-top: 4px;">
+                                {% csrf_token %}
+                                <input type="hidden" name="resolve_id" value="{{ ann.id }}">
+                                <button type="submit" class="link-btn link-btn--ok">✓ Mark resolved</button>
+                            </form>
+                        {% else %}
+                            <form method="post" style="margin-top: 4px;">
+                                {% csrf_token %}
+                                <input type="hidden" name="unresolve_id" value="{{ ann.id }}">
+                                <button type="submit" class="link-btn">↺ Mark unresolved</button>
+                            </form>
+                        {% endif %}
+                    {% endif %}
+
+                    {% if ann.author == request.user %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="delete_annotation_id" value="{{ ann.id }}">
+                            <button type="submit" class="link-btn link-btn--danger">Delete</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p style="color: gray; font-size: 13px;">No annotations yet.</p>
+            {% endfor %}
+        </div>
+
+        {% if can_annotate %}
+            <div style="padding: 1rem; border-top: 1px solid #ddd;">
+                <form method="post">
+                    {% csrf_token %}
+                    <textarea name="content" rows="3" placeholder="Add an annotation..."
+                              style="width:100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; resize: vertical; box-sizing: border-box;"></textarea>
+                    <button type="submit" class="btn-pill btn-pill--primary btn-pill--square" style="margin-top: 8px;">Post</button>
+                </form>
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

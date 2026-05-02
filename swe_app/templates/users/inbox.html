@@ -1,0 +1,190 @@
+{# Source / AI Citation #}
+{# Description: Chat row now uses .chat-row wrapper + .filter-list / .modal-clear classes for the filter modal #}
+{# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/inbox.css' %}">
+{% endblock %}
+
+{% block content %}
+
+    <div class="inbox">
+
+
+<div class="inbox_sidebar">
+    <div class="inbox_sidebar-header">
+        <span class="inbox_sidebar-title">Messages</span>
+        <button class="filter-btn" onclick="document.getElementById('filterModal').classList.add('open')">
+            <img src="{% static 'assets/filter.svg' %}" alt="Filter">
+        </button>
+    </div>
+
+    <button class="new-chat-btn" onclick="document.getElementById('newChatModal').classList.add('open')">
+        + New Chat
+    </button>
+    <div class="chat-list">
+        {% for item in chats %}
+            <div class="chat-row">
+                <a class="chat-item" href="{% url 'chat' item.chat.id %}{% if filters.is_industry_news or filters.is_announcement or filters.is_logistics %}?{% if filters.is_industry_news %}is_industry_news=1&{% endif %}{% if filters.is_announcement %}is_announcement=1&{% endif %}{% if filters.is_logistics %}is_logistics=1{% endif %}{% endif %}" onclick="loadChat(this, event)">
+                    <div class="chat-avatar">
+                        {% with item.other_users.first as ou %}
+                            {% if ou %}{{ ou.user.username|first|upper }}{% else %}?{% endif %}
+                        {% endwith %}
+                    </div>
+                    <div class="chat-meta">
+                        <div class="chat-name">
+                            {% for ou in item.other_users %}
+                                {{ ou.user.username }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                Just you
+                            {% endfor %}
+                        </div>
+                        <div class="chat-preview">
+                            {% if item.last_message %}
+                                {% if item.last_message.sender == user %}You: {% endif %}
+                                {{ item.last_message.content|truncatechars:40 }}
+                            {% else %}
+                                No messages yet
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if item.last_message %}
+                        <div class="chat-time">{{ item.last_message.timestamp|date:"H:i" }}</div>
+                    {% endif %}
+                </a>
+                <form method="POST" action="{% url 'delete_chat' item.chat.id %}"
+                      onsubmit="return confirm('Leave this chat?')" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="remove-btn">X</button>
+                </form>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <p>No conversations yet</p>
+                <small>Message someone from the dashboard</small>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="main-panel" id="mainPanel">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <p>Select a conversation</p>
+    <small>or message someone from the dashboard</small>
+    <iframe id="chatFrame" class="chat-frame" src="">
+    </iframe>
+</div>
+<script>
+    function loadChat(link, e) {
+        e.preventDefault();
+
+        document.querySelectorAll('.chat-item').forEach(i => i.classList.remove('active'));
+        link.classList.add('active');
+
+        const frame = document.getElementById('chatFrame');
+        frame.src = link.href;
+        frame.style.display = 'block';
+
+        document.querySelector('.main-panel > svg').style.display = 'none';
+        document.querySelector('.main-panel > p').style.display = 'none';
+        document.querySelector('.main-panel > small').style.display = 'none';
+
+        // Source / AI Citation
+        // Description: Persist the open chat in the inbox URL via history.replaceState
+        //   so a page refresh re-opens the same chat (DOMContentLoaded handler reads ?chat_id).
+        // AI Use: Generated with Claude (Anthropic) on 2026-04-27.
+        const idMatch = link.getAttribute('href').match(/\/chat\/(\d+)\//);
+        if (idMatch) {
+            const next = new URL(window.location.href);
+            next.searchParams.set('chat_id', idMatch[1]);
+            history.replaceState(null, '', next.toString());
+        }
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const chatId = params.get('chat_id');
+    if (chatId) {
+        const link = document.querySelector(`.chat-item[href*="/chat/${chatId}/"]`);
+        if (link) loadChat(link, { preventDefault: () => {} });
+    }
+});
+</script>
+<div class="modal-overlay" id="newChatModal">
+    <div class="modal">
+        <div class="modal-title">Start a new chat</div>
+        <form method="POST" action="{% url 'start_chat' %}" id="newChatForm">
+            {% csrf_token %}
+            <div class="user-list">
+                {% for u in all_users %}
+                <label class="user-option">
+                    <input type="checkbox" name="user_ids" value="{{ u.id }}">
+                    <div class="chat-avatar" style="width:32px;height:32px;font-size:12px;">
+                        {{ u.username|first|upper }}
+                    </div>
+                    {{ u.username }}
+                </label>
+                {% endfor %}
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="modal-cancel" onclick="document.getElementById('newChatModal').classList.remove('open')">Cancel</button>
+                <button type="submit" class="modal-start">Start Chat</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="filterModal">
+    <div class="modal">
+        <div class="modal-title">Filter Chats</div>
+        <form method="GET" action="{% url 'filter_messages' %}" id="filterChatsForm">
+            {% csrf_token %}
+            <div class="filter-list">
+                <label>
+                    <input type="checkbox" name="is_industry_news"
+                       {% if filters.is_industry_news %}checked{% endif %}>
+                    Industry News
+                </label>
+                <label>
+                    <input type="checkbox" name="is_announcement"
+                        {% if filters.is_announcement %}checked{% endif %}>
+                    Announcements
+                </label>
+                <label>
+                    <input type="checkbox" name="is_logistics"
+                        {% if filters.is_logistics %}checked{% endif %}>
+                    Logistics
+                </label>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="modal-cancel" onclick="document.getElementById('filterModal').classList.remove('open')">Cancel</button>
+                <button type="button" class="modal-clear" onclick="clearFilters()">Clear All</button>
+                <button type="submit" class="modal-start">Save Filters</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function clearFilters() {
+        const form = document.getElementById('filterChatsForm');
+
+        form.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+        })
+
+        document.getElementById('filterModal').classList.remove('open');
+        form.submit();
+    }
+</script>
+
+    </div>
+{% endblock %}

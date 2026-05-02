@@ -1,0 +1,36 @@
+{# Source / AI Citation #}
+{# Description: Pending-approval landing page shown to members who have signed up but haven't been approved by an officer yet #}
+{# AI Use: Generated with Claude (Anthropic) on 2026-04-27. #}
+{#   Prompt: "Make a small standalone page that tells a member their account is awaiting officer approval, with a logout button." #}
+{# Notes: Overrides the navbar/app_layout blocks so the gated user doesn't see the rest of the app sidebar. #}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block navbar %}{% endblock %}
+{% block app_layout %}<div style="display:block;">{% endblock %}
+
+{% block content %}
+<div style="max-width: 480px; margin: 4rem auto; padding: 2rem; text-align: center;">
+    <h1 style="font-family: 'Montserrat', sans-serif; margin-bottom: 1rem;">Awaiting approval</h1>
+    <p style="color:#506354; margin-bottom: 0.5rem;">
+        Hi {{ user.first_name|default:user.username }}, your membership request
+        {% if user.cio %}for <strong>{{ user.cio.name }}</strong>{% endif %} has been submitted.
+    </p>
+    <p style="color:#506354; margin-bottom: 2rem;">
+        An officer will review your account shortly. You'll be able to access the dashboard once you're approved.
+    </p>
+    <form method="post" action="{% url 'users_logout' %}" style="margin:0;">
+        {% csrf_token %}
+        <button type="submit" style="font-family: 'Montserrat', sans-serif;
+  font-size: medium;
+  font-weight: 550;
+  background-color: #1e291e;
+  color: #d6d6d6;
+  padding: 8px 16px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 3px solid #1e291e;">Log out</button>
+    </form>
+</div>
+{% endblock %}
+</div>

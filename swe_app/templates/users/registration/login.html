@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+{# AI Use: Generated with Claude (Anthropic) on 2026-04-28. #}
+{% block app_layout %}{% endblock %}
+{% block navbar %}{% endblock %}
+{% block content %}
+<div class="header header--compact">
+    <a href="{% url 'home' %}" class="header__home-link">
+        <header class="montserrat-title">TeamUVA</header>
+    </a>
+</div>
+
+<div id="register">
+    <h1 class="center-wrapper">Login</h1>
+    <div class="center-wrapper">
+        <form method="post">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {{ form.as_p }}
+        <div class="center-wrapper">
+            <button class="loginsignup-btn" type="submit">
+                Login
+            </button>
+        </div>
+    </form>
+    </div>
+
+    <p class="center-wrapper">
+        More sign in options:
+    </p>
+    <div class="center-wrapper">
+        <a class="google-signin-btn" href="{% url 'users_google_auth' %}">
+            <img src="{% static 'assets/google_icon.png' %}" alt="Google Logo" class="google-signin-btn-icon">
+            <span>Sign in with Google</span>
+        </a>
+    </div>
+    <p class="center-wrapper">
+        Don't have an account?
+        <div class="center-wrapper">
+            <a class="alt-loginsignup-btn" href="{% url 'users_signup' %}">
+                Sign Up
+            </a>
+        </div>
+    </p>
+</div>
+
+<script>
+// Source / AI Citation
+// Description: Pre-submit validation for the login form — flags any blank
+//   username/password input with the `.invalid` class and focuses the first
+//   offending field so the user fixes it before the request hits the server.
+// AI Use: Generated with Claude (Anthropic) on 2026-04-28.
+(function () {
+  const form = document.querySelector('#register form');
+  if (!form) return;
+  form.addEventListener('submit', function (e) {
+    form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+    let firstInvalid = null;
+    form.querySelectorAll('input[type="text"], input[type="password"], input[type="email"]').forEach(field => {
+      if (field.name === 'next') return;
+      if (!String(field.value).trim()) {
+        field.classList.add('invalid');
+        if (!firstInvalid) firstInvalid = field;
+      }
+    });
+    if (firstInvalid) {
+      e.preventDefault();
+      firstInvalid.focus();
+    }
+  });
+})();
+</script>
+
+{% endblock %}
+
+{#<!--<!DOCTYPE html>-->#}
+{#<!--<html lang="en">-->#}
+{#<!--<head>-->#}
+{#<!--    <meta charset="UTF-8">-->#}
+{#<!--    <title>Login</title>-->#}
+{#<!--</head>-->#}
+{#<!--<body>-->#}
+{#<!--    <h2>Login</h2>-->#}
+{#<!--    <form method="post">-->#}
+{#<!--        {% csrf_token %}-->#}
+{#<!--        {{ form.as_p }}-->#}
+{#<!--        <button type="submit">Login</button>-->#}
+{#<!--    </form>-->#}
+{#<!--    <p>Or sign in with:</p>-->#}
+{#<!--    <a href="{% url 'users_google_auth' %}">Sign in with Google</a>-->#}
+{#<!--    <p>Don't have an account? <a href="{% url 'users_signup' %}">Sign Up</a></p>-->#}
+{#<!--</body>-->#}
+{#<!--</html>-->#}
+
+
